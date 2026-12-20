@@ -754,6 +754,57 @@ peaks name the sensor, tick, RMS/background ratio and competing
 peak offset. Buoy lookup uses Tetra-A at 100 kHz on each recorder
 from 852 to 874 seconds, hashing little-endian float32 bytes.
 
+## Spectra across receivers
+
+[T-202](../theories/failed/sensor-shape.md) · [Plan](sensor-shape-plan.md)
+· [Scorer](sensor_shape.py). Use the original files outside the
+checkout. Tested with Python 3.14.7 and libsndfile 1.2.2.
+
+For [S04](../SOURCES.md#s04-may-recordings), take both the first-sheet
+workbooks and the corresponding mono FLACs in the linked public
+folders. Download `sw140a_Coda_{2,3,15,16}` and
+`sw140b_Coda_{19,21,26}`, one .xls and .flac per stem, to the same
+directory D. [Exact names and SHA-256](sensor-shape.sha256).
+Include the three b files omitted in the launch replay. The code
+matches rows automatically. Leave the worksheets in original order.
+
+```sh
+D="$HOME/whales2human-inputs/T202"
+mkdir -p "$D"
+python3 -m venv "$D/env"
+P="$D/env/bin/python"
+"$P" -m pip install numpy==2.5.3 scipy==1.18.1 soundfile==0.14.0 xlrd==2.0.2
+# Put the 14 S04 files in D before running this line.
+"$P" -I experiments/sensor_shape.py "$D" --details
+```
+
+For [S09](../SOURCES.md#s09-whalesonic), only two files from the
+[bottom manifest](bottom-pressure.sha256) are required (about
+614 MB). The two arms can run separately. Both verify hashes.
+
+```sh
+url=https://libdrive.ethz.ch/public.php/dav/files/teraP2NGnZWWSAi/BottomHydrophones/flac
+for day in 19 21; do
+  file="2023-12-$day--22-00-00.flac"
+  curl -fLsS --retry 2 "$url/$file" -o "$D/$file" || exit 1
+done
+"$P" -I experiments/sensor_shape.py "$D" --north --details
+```
+
+Expect 9 + 13 timing links. R compares the same click across sensors,
+C different clicks on one sensor, X exchanged links across sensors.
+The first `both primary` line gives 0/4 wins against each, median
+R/C 1.059975. Ignoring roles gives 2 and 1 wins in 10 comparisons.
+Norway gives 14/18 and 28/29 against C, 16/18 and 29/29 against X,
+equal-date R/C .756576. Strict and short are separate sensitivities.
+
+`link` prints files, one-based worksheet rows including the header,
+focal flags, length, worst gap discrepancy and onset residual in
+60 kHz ticks. `case` gives the two linked row pairs or path IDs
+and two triples of 50 kHz ticks from file start, rule and usable
+index count, then distances and ratios. `index` shows minimum peak
+to background ratio, clipping flag and shifted ratio.
+
 ## Clip boundary check
 
 [T-133](../theories/failed/window-timing.md) asks whether an isolated excerpt's length can give away a marked ending. Use the [S01 file](#start-with-one-file) and [S07 audio](../SOURCES.md#s07-wham-clips). This is a historical archive test. [First plan](window-check-plan.md) · [Length-blind lookup](window-identity-plan.md) · [Later challenges](window-guard-plan.md).
