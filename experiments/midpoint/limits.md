@@ -181,3 +181,125 @@ of P+d over L at r = 3 ms becomes +2.731 ms on H and −0.487,
 cannot reverse the Norwegian ranking at the original size. This
 last calculation keeps the size fixed. The earlier all-size result
 used the original measured targets.
+
+## What if the same peak also supplies a previous gap?
+
+A future return in one row can be a predictor in the next. We
+[extended the check after seeing the scores](../sonar-midpoint-plan.md#do-the-earlier-timestamps-matter-for-the-last-gap-comparison)
+to all the times in a scored row. Move each timestamp by at most
+3 ms, then recompute **both** forecasts and the target. Keep peak
+identities and all scored rows. This tests P+d against L at the
+original multiplier. Use the four pressure case tables from the
+[replay](README.md#reproduce). The second command also re-extracts
+29 [S09](../../SOURCES.md#s09-whalesonic) windows to check the
+constructed change against the full list of competing marks.
+
+```sh
+python3 -I -S experiments/midpoint/picktime.py "$D/out"
+"$PYTHON" -Es experiments/midpoint/picktime.py "$D/out" --s09 "$D/S09"
+```
+
+**Gain over the last gap in ms**. First calculate the best
+possible gain for each row separately, even if another row would
+need the same peak at a different time. Ignore timing gates in
+this calculation. The maximum on this enlarged set puts a ceiling
+on any pattern of shared changes preserving the rows. The first
+two columns weight day groups equally, the last gives each scored
+return equal weight. Round to nearest for display.
+
+| Set | Measured | Ceiling at 3 ms | Ceiling at 3 ms, pooled |
+| --- | ---: | ---: | ---: |
+| H | −13.606918 | −0.373882 | −0.373882 |
+| B | −7.162856 | +4.461344 | −1.652152 |
+| C | −18.400628 | −6.657569 | −0.964302 |
+| X | −11.149304 | −0.619432 | −0.916910 |
+
+**Only B with equal day weights permits a reversal.** Even relaxing
+the sharing constraint cannot give a tie there until the radius
+exceeds 1.946196 ms. Bisection with rational comparisons places
+the first relaxed tie at or below 1.946197 ms. A shared solution
+may require more. These limits exclude changing which peaks and
+cases enter the score. They do not cover a different detector.
+
+### A reversal using one change per peak
+
+The B example in the last column below keeps a single timestamp
+for every use of every mark, including when two trains exchange
+roles. It deliberately uses the outcomes to give the correction
+an advantage. It cannot be used as a forecast.
+
+| B day group | Scored | Original gain | Separate ceilings averaged | Shared changes |
+| --- | ---: | ---: | ---: | ---: |
+| Nov 30 | 1 | +2.364 | +14.664 | +14.664 |
+| Dec 1 | 1 | −8.385 | +5.177 | −7.485 |
+| Dec 15 | 36 | −12.990 | −2.970 | −4.925 |
+| Dec 18–19 | 2 | +4.276 | +15.199 | +13.774 |
+| Jan 1 | 57 | −15.107 | −4.036 | −6.148 |
+| Jan 11 | 327 | −13.135 | −1.265 | −5.585 |
+| **Mean over groups** | **424** | **−7.163** | **+4.461** | **+0.716** |
+
+Each group with at least ten returns still favors L **even at its
+separate ceiling**. Together those three groups contain 420/424
+returns. The shared example loses 5.470 ms when pooled. At equal
+day weights it loses 2.074 ms without November 30 and 1.896 ms
+without December 18–19. It fails the stability requirement too.
+
+[Construction](picktime.py). Start with the 1,765 distinct marks
+in the 424 scored pairs of histories and their returns. Visit
+each once in time order per file. Try −3, +3, −2, +2, −1 and
++1 ms on the sample grid. Keep the first best strict improvement
+over staying put on all rows using that mark together. Preserve
+order, the time limits of the two stable histories, the lag-range
+and phase filters, and a return after issue through the horizon.
+The first attempt moved 1,150 marks for +1.16346 ms. Two and
+five passes gave +1.53693 and +1.55002 ms before checking rivals.
+
+The first attempt **failed** a full check. Holding each mark's
+acoustic features fixed, we ran [selection](predict.py) again on
+all 29,489 extracted marks. Eight windows lost three entries and
+gained 16 in total, counting a change of assignment or status as
+a removal and addition. Restore the times of changed marks
+participating in any difference, then check again. This undid
+102 changes. The remaining 1,048 preserve the two histories,
+target identity where available, status and coverage at issue
+of **all 544 original opportunities**, with no additions.
+The construction changes the times supplied after feature
+extraction. No claim is made that the sound pressure could be
+changed to realize these errors or that such errors occurred.
+
+### How to check the ceiling
+
+Use absolute times b₁,…,b₄, A and Y for the four B marks,
+A's cue and B's return. Write P for the median of the three
+successive B gaps. Forecast times are G = 2b₄ − b₃ for the
+last gap and F = 0.90b₄ + 0.95P + 0.10A for the correction.
+The gain equals the larger of
+
+    s(Y − G) − |Y − F|     for s = −1, +1.
+
+At fixed s it never hurts to move Y and b₃ by sr and b₄ by
+−sr, where r is the radius. A change of t to Y adds |t| to the
+linear term in that direction and costs at most |t| in the
+absolute error. A change of t to b₃ or b₄ moves the median
+by at most |t| because each gap changes by at most that much.
+The linear term gains |t| or 2|t| respectively while F can move
+by at most 0.95|t| or 1.85|t|. The argument holds across changes
+of the median and ties.
+
+Now minimize the distance of Y to the attainable interval of F.
+P is nonincreasing in b₁. For either endpoint of b₁ the first
+two gaps move in opposite directions as b₂ varies. Their median
+with the fixed third gap is that third gap clipped between them.
+Its extrema occur at the two endpoints of b₂ or where the first
+two gaps coincide. The admissible box is connected and F is
+continuous, so every intermediate value is reached. Include
+both endpoints of A, project Y onto this interval, then take the
+better sign. [The calculation](picktime.py) keeps half-sample
+periods and uses fortieths of a sample before averaging.
+
+A separate implementation used six possible gap orders and two
+signs, with a linear program for each feasible branch. An exact
+separating inequality ruled out 5,589 of 8,694 orders. The
+6,210 remaining programs each had matching rational upper and
+lower certificates. Their maxima agreed exactly with all 1,449
+individual ceilings. This checks arithmetic on the same data.

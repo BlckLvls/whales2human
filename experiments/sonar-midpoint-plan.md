@@ -1915,3 +1915,20 @@ preserves them. A feasible example still would not establish that
 changing the raw waveform could produce those shifts. Check the
 group contributions and sensitivity to dropping one day. Do not
 give a time warp chosen from the outcomes any predictive credit.
+
+On B, re-extraction of 29,489 marks gave the original 544
+opportunities. Eight windows changed on the first pass. Restoring
+102 displacements involved in the mismatches left 1,048 changes
+with the same opportunity ledger and a gain over L of +0.715708 ms.
+The pooled result is −5.470163 ms. None of the three groups with
+at least ten scores can tie at the relaxed ceiling. In the same
+example, P+d actually does worse than on measured times. L worsens
+more. P+d still loses 1.684825 ms to the uncorrected P.
+
+This raises a narrower question about the original cue. Repeat
+the same independent-row 3 ms ceiling with P as the comparator
+for all four scored samples. A negative ceiling versus either P
+or L suffices to rule out beating both on that sample, with
+everything else fixed. Compute exact ceilings and check the
+second set of row maxima with separate linear programs. This is
+a post hoc bound only. No new selections, forecast or noise law.
