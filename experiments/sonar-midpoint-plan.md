@@ -987,3 +987,25 @@ either sign in the sense of existence, without claiming that all marks
 in an interval were observed. This is conditional on the other trains
 being real and correctly associated. Keep it separate from the
 independent, unconditioned searches. No new forecast or fresh test.
+
+### Checks on geometry and the price of an exception
+
+At 9b1559b both extra stations' broad intervals preserve the original
+match but exclude a complete nonnegative assignment at Rec-C under
+all three timing budgets. An independent dynamic program relaxing
+the pick consistency finds an upper bound of 47/48 for the rival at
+3 ms. One loss may matter. Check exact feasibility after deleting
+each one exterior mark, then if needed two. Keep all nine core marks.
+Repeat the full calculation without either extra station individually.
+Also try the denser independent Top peak list (1.2 ms spacing,
+three times block median RMS, no waveform gate) as a deliberately
+different candidate set. Show if timing alone now admits both signs.
+Do not keep changing peak lists after this check.
+
+For the geometry scan, seconds use nominal depths from track/depth,
+not a fixed tide reference. The independent reconstruction used
+track/z relative to the start. A conservative 126 ms lower bound on
+the hypothetical D cue delay with 6 m uncertainty failed at nominal
+depths (125.996 ms). Compute guaranteed bounds on a 0.1 ms grid,
+and include the position budgets where the order becomes inconclusive.
+The predicted Rec-D sequence remains incomplete.
