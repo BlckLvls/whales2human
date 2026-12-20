@@ -1345,3 +1345,15 @@ this analysis. Join their IDs only after computing the diagnostics.
   the correct source or validate the bearing. Check the motion
   extension independently and preserve failures. This audit can
   remove an outcome filter, never supply independent replication.
+
+### Check the extra detector's edge margins
+
+During the masked replay, before any crossing totals were available,
+an independent code review also noted that the optional four-mark
+detector can contribute fewer alternatives near the end or start.
+The independent route search needs 4.28 ms of margin. The extra
+detector needs 38 ms at the end and a first complete 100 ms noise
+block at the start. Preserve the locked results. Recount the same
+B4 checks separately requiring the entire four-mark band to fit
+both detectors. A missing auxiliary alternative never makes a
+unique identification. This does not affect the three-mark check.
