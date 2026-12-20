@@ -4,6 +4,8 @@
 
 A coda is a short series of clicks. Call the gap between clicks one and two *long* at 200 ms or more. On 17 occasions the wearer's previous gap and the incoming gap pointed in opposite directions. **The wearer repeated its own class 15 times and matched the other class twice.** Thirteen of those repeats came from one day. Without 20 May, both simple rules were right 12/14 times.
 
+The disagreements were also one-sided. In **16 of 17** the wearer had a long gap and the other source had a short one. The wearer stayed long in 15 of those 16. In the only reverse case, it switched to long. That leaves very little evidence about what happens when the wearer starts out short. To check this breakdown, filter the first transfer `prediction` block to rows where `prior_long` differs from `cue_long`, then tally `return_long` by `prior_long`.
+
 ## The prediction
 
 At 500 ms after a non-focal start (A), predict a long opening for the next annotated start by the wearer (B), conditional on seeing one in the following eight seconds. We expected a long A gap to raise that probability. Both models know when A started. Only the second gets its long/short class. We used one fixed deadline so a slow opening could not buy extra observation time.
