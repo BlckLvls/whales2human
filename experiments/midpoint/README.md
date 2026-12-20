@@ -38,7 +38,7 @@ python3 -I -S experiments/midpoint/slip.py
 ```
 
 Expect upper gains over the last gap for **any nonnegative common
-multiplier** of −0.087891, −6.216583 and −3.757398 ms for Norway
+multiplier**, rounded to nearest, of −0.087891, −6.216583 and −3.757398 ms for Norway
 B, C and X with the unresolved outcomes as favorable as possible.
 Hawaii is unbounded under that stress. The second script's joint
 calculation gives 131.71637 ms at 50 m excess path, and also shows

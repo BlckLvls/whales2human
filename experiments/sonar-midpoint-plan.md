@@ -1823,3 +1823,44 @@ and critical radii exactly by bisection. We then checked whether
 the continuous bounds at 3 ms require a target before issue or
 beyond follow-up. Clamping to the admissible sample ticks did
 not change any endpoint. This check used the existing data only.
+
+### File-level reconciliation once the other manifests were available
+
+Update to the earlier [#205 detection comparison](#related-samples-at-the-final-audit).
+The [24-entry manifest](https://github.com/vezmenov/whales2human/blob/ad8049e04b4134ec33e4c9deb02fd000b8401346/experiments/hawaii-phase.sha256)
+was available by 20 December 2026. The text was unchanged at
+44a64c90a49706e6cae09646e8d66266053c7dbf in that fork. Match the
+first column against [development](midpoint/dev.sha256) and
+[test](midpoint/test.sha256). I also recomputed the five matching
+file digests from the local S08 recordings. The common October 28
+minute, 20:40:27, supplies 60 of our 186 development scores.
+Among the 21 other minutes, these four are identical to test inputs.
+
+| S08 basename without extension | ID | Stable B | Without A |
+| --- | ---: | ---: | ---: |
+| 1705_20170905_015655_965 | 105 | 0 | 0 |
+| 1705_20171106_224953_253 | 304 | 0 | 0 |
+| 1705_20171118_034136_019 | 337 | 0 | 0 |
+| 1705_20171126_181619_132 | 392 | 29 | 29 |
+
+These are our own detector's `stable` and `no_A` columns from
+`test-array-flow.csv`. The exact matches account for all 29 stable
+endpoints in the earlier 18-file comparison and none of our test
+scores. Different minutes on the same date still share a group.
+
+[#220](https://github.com/DenisSergeevitch/whales2human/pull/220)
+links an example recording to CETI23-016. In our own
+`test-first-flow.csv` that name appears on February 25 with 305 rows,
+42 stable endpoints and 42 without A. It is in the first-click
+control, not the systematic sample. We did not check or use the
+example waveform. No independent observation follows from its reuse.
+
+The [#231 plan](https://github.com/weals-theater/whales2human/blob/ce039355a7f2aa4d441e510a27b6bdd063e41aa7/experiments/within-gap-phase-plan.md)
+asks about the same directional idea but places A in the **previous,
+completed** B interval in coda annotations. Our cue is inside the
+**still open** interval being forecast. [#233](https://github.com/DenisSergeevitch/whales2human/pull/233)
+concerns second clicks after two openings. [#216](https://github.com/DenisSergeevitch/whales2human/pull/216)
+tests regular clicking on tagged pairs in minute totals. None is
+an independent listener-clock test of the individual sonar forecast.
+We read descriptions and the hash manifest only, without running
+any PR code or changing any score.
