@@ -11,6 +11,7 @@ same primary records can support opposite chronologies.
 | Question | Where to look |
 | --- | --- |
 | Could another strength of adjustment win? | [Error bounds, missing returns and wrong matches](limits.md) |
+| Could 3 ms of uncertainty change a 0.37 ms gain? | [Vary each target with the forecasts fixed](limits.md#what-if-a-recorded-return-time-is-off-by-3-ms) |
 | Could the simulation seed explain the failure? | [All day resamples and bounds for all file rotations](#verify-the-uncertainty-without-a-random-seed) |
 | Which packets qualified and how were they scored? | [Forecast and counts](#forecast-and-counts) |
 | Did all forecasts point to a future recorder time? | [Check issue and the target horizon](#were-the-predicted-times-still-in-the-future) |
@@ -47,6 +48,13 @@ lower bounds of 188.013505, 431.694358 and 125.792413 ms after
 emission. The last checks a [different assignment](slip.md).
 For C1 expect angles 133.247° and 48.1457° and 25.851298 ms
 of possible waiting time.
+
+For the optional target-time test add `--timing` to the first
+command. On C the gain over the median can range from −0.076
+to +0.548 ms for 3 ms of target uncertainty, while the gain
+over the last gap stays below −17 ms on the scored rows.
+The [exact resampling check](#verify-the-uncertainty-without-a-random-seed)
+also runs without recordings or external packages.
 
 ### Environment for full replay
 
