@@ -1385,3 +1385,26 @@ integer ticks, including abstentions. Recheck the optional B4
 endpoints of the masked test with exact integer comparisons for
 each delay, linear slope and residual. Report differences, if any,
 separately. Verify the old four-mark comparisons where feasible.
+
+### The final 3.9275 ms on packet 78
+
+At 89bf3dc the Rec-A B4 search widened from 412 to 453 ms
+and retained the same 25 routes. The other stations' broad A
+and B5 route sets stayed unchanged. Using the previous track
+point and the smaller angle at Rec-B gave 122.915 ms instead
+of 127.953 ms with H = 50 m. But the last completed block at
+issue ends at 81.0 s, **3.9275 ms after the cutoff**. Thus 78
+does not qualify for the stricter pre-buffer B4 diagnostic.
+
+One last check on this same packet. Apply the already specified
+B1–B3-only method on Rec-A to that stricter cutoff. Require strong
+support, consider every broad route, the two-of-three variant and
+the individual-candidate variant. Can the physical contradiction
+at the nominal bearing be obtained with all companion data cut at
+80.5 s? Use both excess budgets, also reducing the smaller angle
+by 30°. Here we have a lower bound on the B4 range itself. Project
+the cue path with that bound, retaining the whole B4 excess term,
+then use the same adverse motion and excess as before. Report the
+bound even if nothing can be excluded. No reinterpretation of a
+failure as an alternate confirmation. This ends the single-packet
+search, with no changes to the forecasting rule or the masked cohort.
