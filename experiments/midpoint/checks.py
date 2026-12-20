@@ -4,11 +4,10 @@ from collections import Counter
 from math import isclose
 
 import numpy as np
-
 from analysis import predictions
 from predict import evaluate
 from reach import ceiling, conservative, lower_phase, refined
-from signals import Mark, RATE, Recording, paths
+from signals import RATE, Mark, Recording, paths
 
 
 def record(marks, end=4.0):
@@ -188,10 +187,11 @@ def opposing():
 
 def envelope():
     """Compare exact sweeping and greedy corruption with direct enumeration."""
-    from bounds import Trial, fragility, pieces, worst
     from fractions import Fraction
     from itertools import product
     from random import Random
+
+    from bounds import Trial, fragility, pieces, worst
 
     rng = Random(412)
     for _ in range(125):
@@ -212,7 +212,7 @@ def envelope():
                 if d:
                     ends.add(max(0, Fraction(later if e is None else e, d)))
 
-        def at(t):
+        def at(t, days=days):
             return (
                 mean(
                     [

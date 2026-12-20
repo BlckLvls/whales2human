@@ -4,15 +4,14 @@ import csv
 from collections import Counter
 from pathlib import Path
 
-import numpy as np
-from scipy import ndimage
-
 import assign
 import continuity
 import flexible
+import numpy as np
 import paired
 import predict
 import tetra
+from scipy import ndimage
 from signals import HERE, verify
 
 
@@ -50,7 +49,7 @@ def extra_peaks(data):
 
 def rivals(c, times, limit, link, station):
     b, a, end = link
-    found = dict()
+    found = {}
     original = [m.time for m in a.marks + b.marks + (end,)]
     pool = np.unique(np.r_[times, original])
     for label, rate, tol in (("tight", 0.015, 0.002), ("wide", 0.030, 0.005)):
@@ -92,15 +91,15 @@ def separate(c, station, paths, times, limit):
                     target = m
                 break
     label, link = paired.match(c, 0, paths, times, station, limit)
-    return dict(
-        status=label,
-        links_a=len(a),
-        links_b=len(b),
-        anchor=b[0][0].end.locator if len(b) == 1 else "",
-        cue=a[0][0].end.locator if len(a) == 1 else "",
-        target=target.locator if target else "",
-        order_ms=1000 * (link[2].time - link[1].end.time) if link else "",
-    )
+    return {
+        "status": label,
+        "links_a": len(a),
+        "links_b": len(b),
+        "anchor": b[0][0].end.locator if len(b) == 1 else "",
+        "cue": a[0][0].end.locator if len(a) == 1 else "",
+        "target": target.locator if target else "",
+        "order_ms": 1000 * (link[2].time - link[1].end.time) if link else "",
+    }
 
 
 def run(folder, out):
@@ -140,12 +139,12 @@ def run(folder, out):
                         _, link = paired.match(c, 0, tracks, times, r, limit)
                         if not link:
                             continue
-                        row = dict(
-                            split=split,
-                            window=key,
-                            b=c.b.end.locator,
-                            lag_ms=1000 * (link[2].time - link[1].end.time),
-                        )
+                        row = {
+                            "split": split,
+                            "window": key,
+                            "b": c.b.end.locator,
+                            "lag_ms": 1000 * (link[2].time - link[1].end.time),
+                        }
                         row.update(rivals(c, peaks, limit, link, r))
                         if row["lag_ms"] < -10:
                             row.update(assign.audit(c, link, peaks, limit, assignments))

@@ -6,7 +6,6 @@ from collections import Counter
 from math import dist, sqrt
 
 import numpy as np
-
 import predict
 import reach
 import tetra
@@ -81,14 +80,14 @@ def audit(rec, other, left, right, limit):
     for c in next(predict.evaluate(rec))[1]:
         if c.status != "scored":
             continue
-        row = dict(
-            file=rec.name,
-            b=c.b.end.locator,
-            a=c.a.end.locator,
-            target=c.target.locator,
-            primary_phase=c.phase,
-            lag_ms=1000 * (c.target.time - c.a.end.time),
-        )
+        row = {
+            "file": rec.name,
+            "b": c.b.end.locator,
+            "a": c.a.end.locator,
+            "target": c.target.locator,
+            "primary_phase": c.phase,
+            "lag_ms": 1000 * (c.target.time - c.a.end.time),
+        }
         decoys = []
         for shift in SHIFTS:
             status, link = match(c, shift, paths, times, other, limit)

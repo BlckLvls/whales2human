@@ -3,10 +3,9 @@
 from collections import Counter
 from pathlib import Path
 
-import numpy as np
-
 import assign
 import blind
+import numpy as np
 import paired
 import predict
 import prepare
@@ -79,7 +78,7 @@ def examine(files, limits, c, link, marks):
         for mode, sign, lock in [("original", -1, True), ("negative", -1, False), ("nonnegative", 1, False)]:
             ans = assign.solve(assign.packets(c, link, lock), ticks, limits["BC"], e, sign, gates)
             if ans:
-                x, y, p, q = ans
+                x, y, _p, q = ans
                 a, b = [int(np.flatnonzero(x == v / 100)[0]) for v in (key[3], key[8])]
                 print(
                     e,

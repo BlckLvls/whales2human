@@ -5,7 +5,6 @@ from math import sqrt
 
 import numpy as np
 from scipy import signal
-
 from signals import HERE, verify
 from tetra import FIR, RATE
 

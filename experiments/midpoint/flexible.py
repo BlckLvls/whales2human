@@ -1,7 +1,6 @@
 """Most exterior pulses matchable when the inter-station delay varies at every step."""
 
 import numpy as np
-
 from continuity import outside
 
 
@@ -57,7 +56,7 @@ def account(c, peaks, limit, companion_end):
         parts.append((ext[ext < x[0]], x, ext[ext > x[-1]]))
     all_times = np.concatenate([t for track in parts for t in track])
     n = len(all_times) - 9
-    rows = dict(exterior=n)
+    rows = {"exterior": n}
     for delta in [0, 7.311, -7.311, 17.073, -17.073, 29.917, -29.917]:
         if all_times.min() + delta < limit + 0.1 or all_times.max() + delta > companion_end - limit - 0.038:
             continue

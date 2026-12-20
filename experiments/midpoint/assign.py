@@ -3,10 +3,9 @@
 from collections import defaultdict
 
 import numpy as np
+from continuity import outside
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_array
-
-from continuity import outside
 
 Q = 1410 * 1415 / (1390 * 1385)
 TOL = 2e-6  # ms, well below one sample
@@ -144,17 +143,17 @@ def audit(c, link, peaks, limit, records):
                 packet, end, fixed = tracks[int(start > 0)]
                 assert packet[j - start] == x and (not lock or fixed.get(x, y) == y)
                 records.append(
-                    dict(
-                        file=c.rec.name,
-                        b=c.b.end.locator,
-                        error_ms=e,
-                        mode=name,
-                        role="B" if start else "A",
-                        endpoint=int(j == start + end),
-                        primary_tick=round(x * 100),
-                        other_tick=round(y * 100),
-                        primary_ms=t,
-                        other_ms=u,
-                    )
+                    {
+                        "file": c.rec.name,
+                        "b": c.b.end.locator,
+                        "error_ms": e,
+                        "mode": name,
+                        "role": "B" if start else "A",
+                        "endpoint": int(j == start + end),
+                        "primary_tick": round(x * 100),
+                        "other_tick": round(y * 100),
+                        "primary_ms": t,
+                        "other_ms": u,
+                    }
                 )
     return results

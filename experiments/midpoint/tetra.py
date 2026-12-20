@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 from scipy import ndimage, signal
-
 from signals import HERE, Mark, Recording, verify
 
 RATE = 100000

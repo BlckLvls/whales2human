@@ -9,8 +9,7 @@ from functools import lru_cache
 from hashlib import sha256
 
 import numpy as np
-from scipy import signal, ndimage
-
+from scipy import ndimage, signal
 from signals import HERE, verify
 from tetra import slices
 
@@ -145,7 +144,7 @@ def model(x, y, rate, resid):
 
 def direction(x, y):
     """Return valid axes as fitted lag at x=0 and derivative."""
-    mid, slope, err, ok = model(x, y.T, 12, 5)
+    mid, slope, _err, ok = model(x, y.T, 12, 5)
     return np.where(ok, mid - slope * x.mean(), np.nan), np.where(ok, slope, np.nan)
 
 
@@ -174,14 +173,14 @@ class Route:
         return max(abs(x - y) for x, y in zip(self.times, b.times)) > 100
 
     def short(self):
-        return dict(
-            times=self.times,
-            med=round(self.score, 5),
-            least=round(self.rmin, 5),
-            slope=round(self.slope, 5),
-            err=round(self.err, 5),
-            strong=self.strong,
-        )
+        return {
+            "times": self.times,
+            "med": round(self.score, 5),
+            "least": round(self.rmin, 5),
+            "slope": round(self.slope, 5),
+            "err": round(self.err, 5),
+            "strong": self.strong,
+        }
 
 
 @dataclass
@@ -323,39 +322,39 @@ class Find:
         return options
 
     def evaluate(self, row_id, recording, ta, tb, shift):
-        out = dict(
-            case=row_id,
-            recording=recording,
-            shift_s=shift / FS,
-            A_cue=ta[-1],
-            B_target=tb[-1],
-            status="missing",
-            reason="",
-            A_broad="",
-            A_strong="",
-            A_reason="",
-            B4_broad="",
-            B4_strong="",
-            B4_reason="",
-            B5_broad="",
-            B5_strong="",
-            B5_reason="",
-            A_last_tick="",
-            B_target_tick="",
-            lag_ms="",
-            sign="",
-            lag_min_broad_ms="",
-            lag_max_broad_ms="",
-            d_primary_ticks="",
-            d_companion_ticks="",
-            dual_direction="",
-            A_best="",
-            B4_best="",
-            B5_best="",
-            A_alternate="",
-            B4_alternate="",
-            B5_alternate="",
-        )
+        out = {
+            "case": row_id,
+            "recording": recording,
+            "shift_s": shift / FS,
+            "A_cue": ta[-1],
+            "B_target": tb[-1],
+            "status": "missing",
+            "reason": "",
+            "A_broad": "",
+            "A_strong": "",
+            "A_reason": "",
+            "B4_broad": "",
+            "B4_strong": "",
+            "B4_reason": "",
+            "B5_broad": "",
+            "B5_strong": "",
+            "B5_reason": "",
+            "A_last_tick": "",
+            "B_target_tick": "",
+            "lag_ms": "",
+            "sign": "",
+            "lag_min_broad_ms": "",
+            "lag_max_broad_ms": "",
+            "d_primary_ticks": "",
+            "d_companion_ticks": "",
+            "dual_direction": "",
+            "A_best": "",
+            "B4_best": "",
+            "B5_best": "",
+            "A_alternate": "",
+            "B4_alternate": "",
+            "B5_alternate": "",
+        }
         if (
             min(ta + tb) + shift - self.limit - 28 < PAD
             or max(ta + tb) + shift + self.limit + 28 >= self.n - PAD

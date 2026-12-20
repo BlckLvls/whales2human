@@ -98,9 +98,9 @@ class Ranges(io.RawIOBase):
 
 @contextmanager
 def archive(folder, name, remote):
-    with Ranges(name) if remote else (folder / "Recordings" / name).open("rb") as raw:
-        with h5py.File(raw, "r") as f:
-            yield f
+    source = Ranges(name) if remote else (folder / "Recordings" / name).open("rb")
+    with source as raw, h5py.File(raw, "r") as f:
+        yield f
 
 
 def manifest(groups):

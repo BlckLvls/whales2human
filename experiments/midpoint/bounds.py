@@ -6,6 +6,7 @@ original sample numbers, check every value and repeat the calculations.
 
 import argparse
 import csv
+import itertools
 import sys
 from collections import defaultdict
 from fractions import Fraction
@@ -40,7 +41,7 @@ def extract(folder):
                     continue
                 b = list(map(int, r["b"].split()))
                 a = int(r["a"].split()[-1]) - b[-1]
-                p = median([y - x for x, y in zip(b, b[1:])])
+                p = median([y - x for x, y in itertools.pairwise(b)])
                 end = (60 if key == "H" else 180) * 1000 * rate
                 if 4 * b[-1] + 3 * p + 200 * rate > 4 * end:
                     assert status == "edge"
@@ -72,7 +73,7 @@ def grouped(rows, key, include_buffer=False):
 
 
 def weighted(days, scale):
-    for day, group in days.items():
+    for group in days.values():
         weight = Fraction(1, 20 * scale * len(days) * len(group))
         for trial in group:
             yield trial, weight
@@ -182,7 +183,7 @@ def limits(days, scale, sign=1, from_last=False):
         f"{float(cap):+.6f}",
         f"{float(exact):+.9f}",
     )
-    return g, h, k, upper, lo, hi, exact
+    return hi
 
 
 def fragility(days, scale):
@@ -240,7 +241,7 @@ def main():
         days = grouped(rows, key)
         print(name, "base, sign, issued days, gain, slopes 0/1, gain cap, MAE floor, last MAE, bounds vs last")
         measured(days, scale)
-        g, h, k, upper, lo, hi, exact = limits(days, scale)
+        hi = limits(days, scale)
         assert fragility(days, scale)[0] == hi
         limits(days, scale, -1)
         limits(days, scale, 1, True)
@@ -252,7 +253,7 @@ def main():
         print("At cutoff including processing misses")
         stress(grouped(rows, key, True), scale)
         print("Equal decisions")
-        stress({"all": sum(days.values(), [])}, scale)
+        stress({"all": [trial for group in days.values() for trial in group]}, scale)
         if len(days) > 1:
             for day in days:
                 print("Drop", day, end="")

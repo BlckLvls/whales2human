@@ -4,11 +4,10 @@ import csv
 from collections import Counter
 
 import numpy as np
-import soundfile as sf
-from scipy import signal
-
 import predict
+import soundfile as sf
 import tetra
+from scipy import signal
 from signals import verify
 
 RAW = "2023-12-19--21-55-13--01-42-19_1310_B.f32"

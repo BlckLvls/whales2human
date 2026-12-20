@@ -1,5 +1,6 @@
 """Fix a forecast from past marks, then find the first spatially compatible return."""
 
+import itertools
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -109,7 +110,7 @@ def histories(rec, gates, counts, eps):
         if len(other) < 2 or all(m.corroboration is None for m in four[-2:]):
             continue
         counts["double"] += 1
-        gaps = tuple(b.time - a.time for a, b in zip(four, four[1:]))
+        gaps = tuple(b.time - a.time for a, b in itertools.pairwise(four))
         p = median(gaps)
         if 0.35 - eps <= p <= 1.2 + eps and all(abs(gap - p) <= 0.12 * p + eps for gap in gaps):
             mean = tuple(sum(col) / len(other) for col in zip(*map(coords, other)))

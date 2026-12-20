@@ -5,7 +5,6 @@ from math import inf, sqrt
 import numpy as np
 import soundfile as sf
 from scipy import signal
-
 from signals import geometry
 
 BAND = signal.butter(4, [3500, 19000], "bandpass", fs=500000, output="sos")
@@ -123,7 +122,7 @@ def measure(folder, intervals, cases):
     rows = []
     with sf.SoundFile(folder / name) as sound:
         for c in selected:
-            r = dict(file=name, b=c.b.end.locator, a=c.a.end.locator, target=c.target.locator)
+            r = {"file": name, "b": c.b.end.locator, "a": c.a.end.locator, "target": c.target.locator}
             rows.append(r)
             try:
                 a, b = (arrivals(sound, m, pos) for m in (c.a.end, c.target))

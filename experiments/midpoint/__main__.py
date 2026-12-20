@@ -5,9 +5,8 @@ import csv
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import numpy as np
-
 import analysis
+import numpy as np
 import predict
 import reach
 import signals
@@ -69,25 +68,25 @@ def buoys(root, split, second, side, audit):
 
 def details(c, model):
     r = c.rec
-    row = dict(
-        day=r.day,
-        encounter=r.encounter,
-        file=r.name,
-        status=c.status,
-        b=" ".join(str(m.locator) for m in c.b.marks),
-        a=" ".join(str(m.locator) for m in c.a.marks),
-        next=c.target.locator if c.target else "",
-        issue_s=c.issue,
-        b_s=c.b.end.time,
-        a_s=c.a.end.time,
-        phase=c.phase,
-        b_feature=c.b.end.feature,
-        a_feature=c.a.end.feature,
-        corroborated=sum(m.corroboration is not None for m in c.a.marks + c.b.marks),
-        blind_anchors=int(c.b.end.blind and c.a.end.blind),
-        blind_return=int(c.target.blind) if c.target else "",
-        density=c.density,
-    )
+    row = {
+        "day": r.day,
+        "encounter": r.encounter,
+        "file": r.name,
+        "status": c.status,
+        "b": " ".join(str(m.locator) for m in c.b.marks),
+        "a": " ".join(str(m.locator) for m in c.a.marks),
+        "next": c.target.locator if c.target else "",
+        "issue_s": c.issue,
+        "b_s": c.b.end.time,
+        "a_s": c.a.end.time,
+        "phase": c.phase,
+        "b_feature": c.b.end.feature,
+        "a_feature": c.a.end.feature,
+        "corroborated": sum(m.corroboration is not None for m in c.a.marks + c.b.marks),
+        "blind_anchors": int(c.b.end.blind and c.a.end.blind),
+        "blind_return": int(c.target.blind) if c.target else "",
+        "density": c.density,
+    }
     for k, v in analysis.predictions(c, model).items():
         row[k + "_ms"] = 1000 * v
     if c.status in ("scored", "local_only"):

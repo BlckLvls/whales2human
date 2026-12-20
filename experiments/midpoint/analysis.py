@@ -30,18 +30,18 @@ def by(cases, field="day"):
 
 def predictions(c, model=None):
     p, d, last = c.b.period, c.correction, c.b.gaps[-1]
-    forecasts = dict(
-        median=p,
-        adjusted=p + d,
-        opposite=p - d,
-        anticipated=p + c.projected,
-        last=last,
-        last_plus=last + d,
-        blend=(p + last) / 2,
-        blend_plus=(p + last) / 2 + d,
-        lag2=c.b.gaps[-2],
-        lag2_plus=c.b.gaps[-2] + d,
-    )
+    forecasts = {
+        "median": p,
+        "adjusted": p + d,
+        "opposite": p - d,
+        "anticipated": p + c.projected,
+        "last": last,
+        "last_plus": last + d,
+        "blend": (p + last) / 2,
+        "blend_plus": (p + last) / 2 + d,
+        "lag2": c.b.gaps[-2],
+        "lag2_plus": c.b.gaps[-2] + d,
+    }
     if model:
         base = model(c)
         forecasts.update(context=base, context_plus=base + d, innovation=base + d - c.projected)
@@ -132,7 +132,8 @@ def describe(cases, model=None, extension=False):
     if issued:
         for sign in (-1, 1):
             bound = average(
-                issued, lambda c: saving(c) if c.status == "scored" else sign * 1000 * abs(c.correction)
+                issued,
+                lambda c, sign=sign: saving(c) if c.status == "scored" else sign * 1000 * abs(c.correction),
             )
             print(f"  unresolved bound {sign:+d} {bound:+.6f}")
     if not scored:
@@ -149,7 +150,7 @@ def describe(cases, model=None, extension=False):
         f"pooled={np.mean(list(map(saving, scored))):+.6f}",
     )
     for name in predictions(scored[0], model):
-        mae = average(scored, lambda c: 1000 * abs(c.outcome - predictions(c, model)[name]))
+        mae = average(scored, lambda c, name=name: 1000 * abs(c.outcome - predictions(c, model)[name]))
         print(f"  {name:14s} {mae:.6f}")
     m, null, tail = rotations(scored)
     print(f"  rotations movable={m} mean={null:+.6f} upper={tail:.6f}")
@@ -225,7 +226,7 @@ def describe(cases, model=None, extension=False):
         show("strict date screen", [c for c in scored if c.rec.day in ("2023-12-22", "2024-01-04")])
     for k in (0, 0.5, 1, 2):
 
-        def injected(c):
+        def injected(c, k=k):
             err = c.outcome - c.b.period + k * c.correction
             return 1000 * (abs(err) - abs(err - c.correction))
 
