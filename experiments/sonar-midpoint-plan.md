@@ -106,3 +106,39 @@ times and distributions, metadata and the published summaries were
 available for this addition. The workbook has out-of-time-order rows
 and some missing alternative estimates. Sort on arrival within recording,
 never treat row order as an animal label.
+
+### Array sampling lock
+
+Development inspection used six October 28 minutes, including F01 and
+[#74](https://github.com/DenisSergeevitch/whales2human/pull/74) material.
+A provisional screen of strong pulses on phones 4–6 with corroboration
+on 1 and 3 yielded 299 single-A candidates, before resolving returns.
+The first guessed 18:05 file suffix returned 404. The public index
+provided the correct one. A scratch file glob also picked up an
+unrelated text file after those six. Rerunning on just the six numerical
+names gave the same counts (40, 46, 105, 101, 3, 4). Neither is evidence
+about the forecast.
+
+[Schedule](midpoint/schedule.csv) frozen before fetching test sounds.
+From [S08](../SOURCES.md#s08-hawaiian-array) use species 46 in the first
+species field, six sensors in the array sheet and nominal one-minute files
+fully within the detection interval. The survey workbook is
+`metadata/DCLDE2020 DetectionData.xlsx`, SHA-256
+`ab8d868a0ba0c9f9485bf46f5d6c12d98cfba4ef405680c3b5ecbb4c6e43895c`.
+Skip 1705/269, just hours after development. No full eligible minutes
+for 1706/43, 77, 172, 285 or 236 (three channels for 236).
+Use the minute with midpoint nearest the listed UTC beam time if
+within the encounter, else its middle. For ≥30 full files take also
++5 and −5 minutes, choosing nearest unused. Emphasize the three other
+sightings with estimates above one animal. At 53 and 291 take offsets
+0, +3, −3, +7, −7, +11, −11, +15, −15, +19. At 420 take 0 through
++9. At 121 (sighted, no size estimate) use the first six offsets of
+the 53 list. Other dates include acoustic-only and solitary sightings.
+The resulting test set contains 137 minutes, 55 field IDs and 31 day
+groups. Pool July 31 with August 1 and September 18 with 19 in full
+due to midnight crossings. Possible reuse by other analyses makes this a
+test of the frozen rule on separate dates, with no claim of pristine data.
+
+The last column is the public bucket's base64 content MD5. Compute
+SHA-256 on receipt. No test audio will be inspected until the replay
+is locked. A download is not a score.
