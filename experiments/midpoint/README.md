@@ -145,7 +145,8 @@ and the [ledger](../../SOURCES.md#s09-whalesonic). The files ending
 in `.sha256`, [calibration.csv](calibration.csv) and the constants in
 [prepare.py](prepare.py) pin decoded input. A partial download
 checks decoded values only. [spacing.py](spacing.py) separately checks
-the 30 lower spacings and all 69 travel gates against archival tracks.
+the 30 lower spacings, all 69 travel gates and 29 time-varying
+[distance bands](prior-spacing.txt) against archival tracks.
 That optional check requires the archives or their public range
 reader. Full replay uses the fixed gates.
 
@@ -200,6 +201,13 @@ The verified counts in argument order `h b c H B C X` are 299,
 any of these letters as separate arguments to restrict the replay.
 This checks input availability. Whether an arrival occurred in
 the processing buffer is still judged retrospectively.
+
+All truncations here operate on the released pressure and station
+tracks. The [public conversion routines](../../SOURCES.md#s09p-whalesonic-processing)
+include GPS smoothing, time interpolation and pressure resampling.
+An earlier timestamp on that output need not imply availability
+of the processed sample on the original instrument at that instant.
+No claim of real-time operation follows from these checks.
 
 ## Forecast and counts
 

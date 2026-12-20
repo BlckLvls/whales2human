@@ -29,7 +29,7 @@ This is the ledger for the work published here. The original researchers collect
 | 2026-12-20 | @vezmenov · [#82](https://github.com/DenisSergeevitch/whales2human/pull/82) | [T-82](theories/failed/later-repertoire.md) | Reuse [S01](#s01-dominica-dialogues) from W04 with [S82R](#s82r-recording-identifiers) to identify companions and forecast the next observed date, keys 1–4930. |
 | 2026-12-20 | @vezmenov · [#87](https://github.com/DenisSergeevitch/whales2human/pull/87) | [T02](theories/current/close-lead.md) | Reuse [S09](#s09-whalesonic) from F01 for synchronized peaks, station tracks and local lags. Match [S87M](#s87m-norway-annotations) WAV and human boxes to the original December file. |
 | 2026-12-20 | @vezmenov · [#95](https://github.com/DenisSergeevitch/whales2human/pull/95) | [T-95](theories/failed/shared-foraging.md) | Reuse [S23](#s23-norway-sonar-states) from [#89](https://github.com/DenisSergeevitch/whales2human/pull/89), fit on nine other tags, align three simultaneous tags with [S95T](#s95t-norway-deployment-clocks) and forecast terminal buzz indicators. |
-| 2026-12-20 | @BlckLvls · local draft, PR pending | [T02 midpoint](theories/failed/sonar-midpoint.md) | Reuse [S08](#s08-hawaiian-array) and [S09](#s09-whalesonic) from [F01](theories/failed/rapid-invitation.md) for a next-arrival forecast, calibration and travel checks. Reuse [S87M](#s87m-norway-annotations) from [#87](https://github.com/DenisSergeevitch/whales2human/pull/87) to assess species coverage. Use [S120](#s120-dominica-pulse-intervals) for within-click source proxies. [S-FAIS15](#s-fais15-foraging), [S-AUSTIN26](#s-austin26-dwarf-sperm-whales) and [S-WENS25](#s-wens25-time-resolution) for interpretation and feasibility only. Bundled [S12](#s12-autoresearch) guided the work. |
+| 2026-12-20 | @BlckLvls · local draft, PR pending | [T02 midpoint](theories/failed/sonar-midpoint.md) | Reuse [S08](#s08-hawaiian-array) and [S09](#s09-whalesonic) from [F01](theories/failed/rapid-invitation.md) for a next-arrival forecast, calibration and travel checks. Check [S09P](#s09p-whalesonic-processing) for instrument and timing assumptions. Reuse [S87M](#s87m-norway-annotations) from [#87](https://github.com/DenisSergeevitch/whales2human/pull/87) to assess species coverage. Use [S120](#s120-dominica-pulse-intervals) for within-click source proxies. [S-FAIS15](#s-fais15-foraging), [S-AUSTIN26](#s-austin26-dwarf-sperm-whales) and [S-WENS25](#s-wens25-time-resolution) for interpretation and feasibility only. Bundled [S12](#s12-autoresearch) guided the work. |
 
 For a new entry use the date, owner, linked PR number, experiment ID, linked source IDs and exact use. Record new inputs, reuse and corrected credit explicitly. For a change that uses no research source, state what changed and write “No new data or external material.” A proposal distinguishes planned sources from those already used.
 
@@ -126,6 +126,22 @@ Channel and bottom-hydrophone metadata were also inspected to assess
 recorder availability and separation. No bottom recordings used in
 this comparison. Timing, geometry calculations, summaries and error
 tables are new. Neither sound nor geographic coordinates included.
+
+## S09P WhaleSonic processing
+
+**Jörg Rychen, Lena Gies and Arvid Berg**. [WhaleSonic Python
+Package, release 1.1.0](https://gitlab.switch.ch/cetacean-communication/expeditions/whalesonic/whalesonic/-/tree/52b72dc2d0946e02df069be6896e6f6a3802283e)
+(2026, GPL v3). Revision `52b72dc2d0946e02df069be6896e6f6a3802283e`.
+The [S09](#s09-whalesonic) team also describes the collection in a
+[data descriptor preprint](https://doi.org/10.64898/2026.11.02.763576).
+We inspected the [instrument constants](https://gitlab.switch.ch/cetacean-communication/expeditions/whalesonic/whalesonic/-/blob/52b72dc2d0946e02df069be6896e6f6a3802283e/src/whalesonic/consolidate/excursion/instruments.py#L16-36),
+[recorder track reader](https://gitlab.switch.ch/cetacean-communication/expeditions/whalesonic/whalesonic/-/blob/52b72dc2d0946e02df069be6896e6f6a3802283e/src/whalesonic/consolidate/excursion/read_tdms.py#L108-118),
+[track smoothing](https://gitlab.switch.ch/cetacean-communication/expeditions/whalesonic/whalesonic/-/blob/52b72dc2d0946e02df069be6896e6f6a3802283e/src/whalesonic/consolidate/excursion/track.py#L114-173)
+and [signal conversion](https://gitlab.switch.ch/cetacean-communication/expeditions/whalesonic/whalesonic/-/blob/52b72dc2d0946e02df069be6896e6f6a3802283e/src/whalesonic/consolidate/excursion/excursion.py#L448-480)
+to check nominal spacing, track depth, resampling and the limits
+of a prefix replay. This is a code reference. We did not import,
+execute or publish any package code. The [data terms](#s09-whalesonic)
+apply separately.
 
 ## S10 Crow study
 

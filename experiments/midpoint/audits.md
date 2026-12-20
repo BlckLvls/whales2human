@@ -115,7 +115,10 @@ this gate. It cannot fix a nonregular shape.
 
 ### Calibration
 
-The archive attribute used initially gave 0.50 m. In development on
+The archive attribute used initially gave 0.50 m. The public
+[consolidation code](../../SOURCES.md#s09p-whalesonic-processing)
+also specifies that nominal length. These two statements may share
+the same origin. Neither measures the deployed array. In development on
 Rec-B that left only 14 local marks and no stable history. We
 compared the **recorded drive** with hydrophones on a separate grid
 day, January 12, 2024. See [the locked decision](../sonar-midpoint-plan.md#calibration-decision),
