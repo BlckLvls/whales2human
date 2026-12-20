@@ -649,3 +649,22 @@ On linked buoy cases use the two stations themselves and require
 waveform agreement for any strong physical interpretation. Direct
 paths, time picks and the source assignments remain conditional.
 Do not change the forecast or its comparison.
+
+### Prior-window sensitivity in Norway
+
+Count prior overlap conservatively even when a planned station was
+missing. [#29](https://github.com/vezmenov/whales2human/blob/80aec37e734d266daeb26adda4a55fc0d0059f2c/experiments/array-pace.sha256)
+shares the first 60 s of five test windows (Dec 1, 7, 24,
+Jan 1 at 17:01 and Jan 11). [#87](https://github.com/vezmenov/whales2human/blob/f26a6b35b6eaf40451f9f577aa2dbabfc8d9676c/experiments/close-lead-plan.md)
+planned the same overlap with Nov 30, Dec 3, Dec 11 at 22:17,
+Dec 14, Dec 15 at 23:43, Dec 28, Jan 1 at 19:25 and Jan 8.
+Its Dec 3 and 14 comparisons lacked B Top and D respectively.
+Our B Top is missing on Dec 3 too. Recompute the gain dropping the
+entire 180 s in all those windows, without dropping other windows
+on a shared date. Also give a stricter sensitivity dropping whole
+days shared with either, the Dec 18–19 group (including the label
+audit and [#70](https://github.com/DenisSergeevitch/whales2human/pull/70))
+and the Jan 2 example date in F01. That leaves only Dec 22 and Jan 4.
+[PR 68](https://github.com/DenisSergeevitch/whales2human/pull/68)
+begins at 480 s on the development deployment, after our 180–420 s.
+Unspecified F01 windows could still overlap any of these observations.
