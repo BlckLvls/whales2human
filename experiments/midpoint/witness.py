@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage
 
+import continuity
 import paired
 import predict
 import tetra
@@ -45,7 +46,7 @@ def extra_peaks(data):
     return t[power[t] > 8*noise[t//10000]]/tetra.RATE
 
 
-def rivals(c, times, limit, link):
+def rivals(c, times, limit, link, station):
     b, a, end = link
     found = dict()
     original = [m.time for m in a.marks+b.marks+(end,)]
@@ -57,6 +58,8 @@ def rivals(c, times, limit, link):
         found.update({label+"_a": len(ac), label+"_b": len(bc), label+"_pairs": len(gaps),
                       label+"_nonnegative": sum(g >= 0 for g in gaps),
                       label+"_max_gap_ms": max(gaps, default="")})
+    if end.time-a.end.time < -.010:
+        found.update(continuity.neighbors(c, station, link, ac, bc, times))
     return found
 
 
@@ -120,7 +123,7 @@ def run(folder, out):
                             continue
                         row = dict(split=split, window=key, b=c.b.end.locator,
                                    lag_ms=1000*(link[2].time-link[1].end.time))
-                        row.update(rivals(c, peaks, limit, link))
+                        row.update(rivals(c, peaks, limit, link, r))
                         rows.append(row)
                         pending.append((row, c))
                 else:
