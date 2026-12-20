@@ -83,3 +83,26 @@ some of these Hawaii dates. Treat the development sample as exploratory.
 Log all changes before scoring, freeze a runnable replay with checksums
 before opening test outcomes and independently reconstruct the key counts.
 Inputs stay outside the checkout. No raw data or locations to publish.
+
+### Controls added before any phase scores
+
+A separate reviewer (Codex) found a useful deterministic counterexample.
+With s = (−1)^n let two programmed clocks strike at 600n + 300 − 5s
+and 600n + 10s ms. Both alternate their own gaps independently. The
+latter's three-gap median misses by 40 ms. The proposed forecast misses
+by 37.5 ms and the anticipated-A variant by 38.5 ms. Repeating B's
+penultimate gap is exact. Both the cue and outcome subtract the time
+of B's anchor and depend on P. Even a significant result against a
+simple rotation can reflect that shared arithmetic.
+
+Keep the plan above. Also show the penultimate-gap competitor,
+the innovation relative to projected A, and shifted A times before
+phase selection. Check forecast invariance to truncating waveforms at
+issue. For each issued but unresolved forecast, bound its hypothetical
+contribution to MAE savings by plus or minus the absolute correction
+(triangle inequality). A mechanical effect or unreliable attribution
+precludes a biological conclusion. Only development audio, 2022 example
+times and distributions, metadata and the published summaries were
+available for this addition. The workbook has out-of-time-order rows
+and some missing alternative estimates. Sort on arrival within recording,
+never treat row order as an animal label.
