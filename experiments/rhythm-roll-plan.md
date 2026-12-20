@@ -141,3 +141,15 @@ secondary, reporting sparse results even if their signs reverse.
 Also report pooled errors as a description of date imbalance. Validate
 the radians convention directly against atan2(Aw column 2, column 3)
 on scored windows. This checks file interpretation, not sensor accuracy.
+
+## Transfer lock
+
+The independent development reconstruction agreed on all 177 row pairs
+and on both predictions to 1e−8 degrees. Pooled MAE favored the cue
+13.287799° → 13.261967° while equal dates did not. The isolated refit
+gave 15.481253° → 15.549807° on 117 rows. Requiring stability through
+decision left 56 rows over two dates, 10.076671° → 12.243756°.
+The two stability checks lack date support. Keep the original negative
+decision. Apply the same primary fit and three separate checks to the
+three reserved dates once. Use all 177 development cases for the primary
+training set. No changes to eligibility, weights or forecasts.
