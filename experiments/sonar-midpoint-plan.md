@@ -214,3 +214,28 @@ Secondary context regression uses penalty 10 and ordinary development
 standardization with a free intercept. It requires at least 30 targets.
 No tuning on transfer. The opposite cluster is a measurement sensitivity.
 Its noise, coverage and pulse clock differ. It is the same encounter.
+
+### Development result at 0f34e0e
+
+Six minutes, one October date. Of 299 unique cue opportunities, 5 B
+arrivals predated the cut and 3 fell in the buffer. Of 291 remaining,
+63 only had local support, 2 were rivals, 39 were missing and 1 ran
+off the file. On **186** corroborated targets, median 39.500731 ms,
+adjusted 40.305260, 87 wins and 99 losses. Savings −0.804529 ms,
+rotation tail .8150, missing bounds [−2.944038, +1.915568] ms. Loss
+on both encounters. Repeating the last gap gave 32.834839 ms.
+The blind-sensor subset lost 1.014949 ms on 83 returns. Reversing
+the array left 19 stable histories without a pair. Twelve files' worth
+of views still represent six minutes. 2022 systematic and first-click
+screens again gave no pair. This is a development failure, with one
+day insufficient to extrapolate.
+
+A second implementation using direct convolution, integer sample
+comparisons and a backward scan recovered all 299 paired histories,
+statuses and follow-up locators. All 249 main or local-only savings
+agreed to within 2e-11 ms. Separate XML parsing agreed on IPI counts.
+It exposed a boundary issue. Subtracting two decimal IPIs in binary
+can place exact ties just outside inclusive limits. Before test use
+1e-9 ms tolerance on IPI comparisons and 1e-10 s on time comparisons
+(including the 15 ms echo gate). Neither is remotely a sample. Preserve
+literal arithmetic as a sensitivity. No change to the predictive rule.
