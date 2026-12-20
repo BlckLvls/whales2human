@@ -133,6 +133,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("inputs", type=Path)
     p.add_argument("--checks", action="store_true", help="run artificial examples only")
+    p.add_argument("--paired", action="store_true", help="post-score comparison on synchronized buoys")
     p.add_argument("--labels", action="store_true", help="align and check human species boxes only")
     p.add_argument("--calibration", action="store_true", help="check S09 archived emissions only")
     p.add_argument("--test", action="store_true", help="include the fixed transfer set")
@@ -161,6 +162,10 @@ def main():
         args.out.mkdir(parents=True, exist_ok=True)
     models = {}
     for split in (("dev", "test") if args.test else ("dev",)):
+        if args.paired:
+            import paired
+            paired.run(args.inputs, split, .4 if args.effective else .5, args.out)
+            continue
         if args.source == "buoy":
             tag = "second" if args.second else "buoy"
             if args.effective:
