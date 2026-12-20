@@ -29,7 +29,7 @@ def options(x, raw, limit, e, fixed):
     return ys
 
 
-def solve(tracks, peaks, limit, e, sign):
+def solve(tracks, peaks, limit, e, sign, stations=None):
     """Find a full assignment. x+u and x+d are true times, binary variables select companion peaks."""
     candidates, edges, ends = [], [], []
     for seq, end, fixed in tracks:
@@ -63,6 +63,9 @@ def solve(tracks, peaks, limit, e, sign):
         rule([(k,1) for k,_ in choice],1,1)
         rule(choice+[(n+i,-1)],-e,e)
         rule([(n+i,1),(i,-1)],-limit,limit)
+        if stations and x[i] in stations:
+            l,h = stations[x[i]]
+            rule([(n+i,1)],l-x[i]-e,h-x[i]+e)
     for choices in uses.values():
         if len(choices)>1:
             rule(choices,hi=1)
