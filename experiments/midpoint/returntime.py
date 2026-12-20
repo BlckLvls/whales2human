@@ -4,6 +4,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 from statistics import median
+
 from tally import key, records
 
 FORMULAS = ("all_50", "two_50", "one_50", "all_0", "two_0", "one_0")
