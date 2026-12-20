@@ -1786,3 +1786,28 @@ after noticing a 0.135 ms margin. One B and three C receipts
 fall within it. Two fitted controls on a single B row with no
 target fall before issue. This limits their interpretation and
 changes no scored case.
+
+### Could imprecise target times change the interpretation?
+
+The horizon check found four small arrival margins. The only positive
+gain over P in a test set was 0.366399 ms on C. Both are already
+known. A 3 ms tolerance on a single reported peak, used in the path
+checks, is larger than this gain. That comparison alone does not
+tell us whether the ordering can change. Nearby changes can affect
+both absolute errors equally and cancel out.
+
+Use only the existing [residuals](midpoint/scores.csv) for a post hoc
+deterministic sensitivity calculation. Keep the measured histories,
+assignments, issued predictions and day weights fixed. Allow each
+scored target a separate continuous displacement of at most r in
+either direction. Ignore the instrument grid and eligibility boundaries
+for an outer bound. Compute best and worst paired gains for r = 3 ms
+and the least r allowing a tie or a crossing of the 0.5 ms criterion
+on the observed cases. Use P+d versus P, P+d versus L and L+d versus L.
+Also check P+d versus L giving all unresolved issued cases their most
+favorable outcomes as in [the missing-target calculation](midpoint/limits.md).
+Report a crossing only as a possibility in this enlarged set. The
+bounds need no independent-error assumption. They do not reassign
+clicks, remeasure predictors, model a change of instrument or refit
+the correction. They cannot repair the date, identity or calibration
+failures. Preserve the primary scores in all cases.
