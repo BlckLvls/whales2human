@@ -1,0 +1,108 @@
+"""Small constructed checks, with no field recordings or training data."""
+
+from collections import Counter
+from math import isclose
+
+import numpy as np
+
+from analysis import predictions
+from predict import evaluate
+from reach import ceiling, conservative
+from signals import Mark, RATE, Recording, paths
+
+
+def record(marks, end=4.):
+    return Recording("artificial", "one", "one", "array", end,
+                     sorted(marks, key=lambda m: m.time), Counter())
+
+
+def clocks(wobble):
+    """Independent fixed schedules can appear responsive."""
+    marks = []
+    for n in range(5):
+        s = (-1)**n
+        marks.append(Mark((600*n+wobble*s+100)/1000, 0, 0, n))
+        if n < 4:
+            marks.append(Mark((600*n+300-5*s+100)/1000, 100, 100, n+10))
+    _, cases, counts = next(evaluate(record(marks)))
+    cases = [c for c in cases if c.b.end.locator == 3]
+    if wobble == 10:
+        assert counts["fixed_lag_pairs"] == 2 and not cases
+    else:
+        assert len(cases) == 1
+    # Compute errors even on the deliberately rejected example.
+    b, a = marks[6].time, marks[7].time
+    p = .6 - 2*wobble/1000
+    gap = marks[8].time - b
+    f = [p, p+.1*(a-b-p/2), p+.1*(marks[5].time+.6-b-p/2), marks[4].time-marks[2].time]
+    errors = [round(abs(gap-v)*1000, 6) for v in f]
+    if cases:
+        q = predictions(cases[0])
+        assert np.allclose(f, [q[k] for k in ("median", "adjusted", "anticipated", "lag2")])
+    print(f"±{wobble} ms, {len(cases)} admitted, errors", errors)
+    return errors
+
+
+def imposed(a):
+    """Two directions in six-channel pressure with a known shift in the return."""
+    rng = np.random.default_rng(105)
+    x = np.zeros((6, 4*RATE))
+    pos = np.array([-42., -41., -40., 0., 1., 2.])
+    for slope, anchor in ((-10, 2.4), (12, 2.4+a)):
+        schedule = anchor - np.arange(4)*(.6 if slope < 0 else .644)
+        if slope < 0:
+            schedule = np.r_[schedule, anchor+.6+.1*(a-.3)]
+        for t in schedule:
+            pulse = rng.normal(0, 300, 13)
+            for ch, d in enumerate(pos.astype(int)):
+                j = round(t*RATE) + slope*d
+                x[ch, j-6:j+7] = pulse
+    marks, counts = paths(x, pos)
+    assert counts["blind"] == 9
+    rec = record(marks)
+    c, = [c for c in next(evaluate(rec))[1] if c.b.end.time == 2.4]
+    assert c.status == "scored" and isclose(c.outcome, c.b.period+c.correction, abs_tol=1e-10)
+    # Truncation, earlier marks, an ambiguous return and missing coverage.
+    assert paths(x[:, :int(c.issue*RATE)], pos)[0] == [m for m in marks if m.time < c.issue]
+    for gap, slope, support, label in ((.44, -160, -160, "before_cut"), (.49, -160, -160, "in_buffer"),
+                                        (.53, -143, -143, "rival"), (.55, -160, None, "local_only")):
+        rival = Mark(2.4+gap, slope, support, 555)
+        assert next(evaluate(record(marks+[rival])))[1][0].status == label
+    for end, label in ((3., "edge"), (4., "missing")):
+        assert next(evaluate(record(marks[:-1], end)))[1][0].status == label
+
+
+def propagation():
+    # Stationary direct paths and arbitrary waiting. B is at the origin.
+    rng = np.random.default_rng(79)
+    a, p, q = rng.normal(size=(3, 50000, 3))
+    norm = lambda u: np.linalg.norm(u, axis=1)
+    flight = norm(a) + rng.exponential(.2, len(p))
+    x, y = (flight + norm(r) - norm(r-a) for r in (p, q))
+    limit = norm(p-q)**2 / (2*(np.sqrt(y)-np.sqrt(x))**2)
+    assert np.all(limit+1e-10 >= np.where(x <= y, norm(p), norm(q)))
+    assert isclose(ceiling(0., .01, 28.), 28.) and np.isinf(ceiling(.1, .1, 42))
+    # Perturb picks on two pairs and test the weaker motion-adjusted ceiling.
+    pos = np.array([-42., -41., -40., 0., 1., 2.])
+    d = np.array([1., 0., 0.])
+    finite = 0
+    for u, v, t in zip(a[:2000]*500, p[:2000]*500, flight[:2000]*500):
+        lags = {}
+        for j in (0, 2, 3, 5):
+            z = v+pos[j]*d
+            lag = (t+np.linalg.norm(z)-np.linalg.norm(z-u))/1500
+            lags[j] = max(0., lag*(1+rng.uniform(-.006, .006))+rng.uniform(-.0005, .0005))
+        cap = conservative(lags, pos, .00025)
+        assert cap >= np.linalg.norm(v)
+        finite += np.isfinite(cap)
+    assert finite > 0
+    print("50,000 static and 2,000 perturbed geometries passed,", finite, "finite perturbed caps")
+
+
+def check():
+    assert clocks(10) == [40, 37.5, 38.5, 0]
+    assert clocks(15) == [60, 56.5, 57.5, 0]
+    imposed(.18)
+    imposed(.42)
+    print("Both imposed corrections recovered. Prefix and blocking checks passed.")
+    propagation()

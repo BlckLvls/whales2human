@@ -134,6 +134,16 @@ def describe(cases, model=None):
         return 1000 * (abs(err)-abs(err-c.correction))
 
     print(f"  preceding B placebo={average(scored, before):+.6f}")
+    if scored[0].rec.source == "array":
+        prior = {"2017-07-16", "2017-07-31", "2017-08-11", "2017-08-19", "2017-09-04",
+                 "2017-09-17", "2017-09-18", "2017-10-02", "2017-10-25", "2017-10-28",
+                 "2017-11-07", "2017-12-01"}
+        show("excluding F01/#55/#74 dates", [c for c in scored if c.rec.day not in prior])
+    for k in (0, .5, 1, 2):
+        def injected(c):
+            err = c.outcome - c.b.period + k*c.correction
+            return 1000*(abs(err) - abs(err-c.correction))
+        print(f"  imposed {k} times the shift on fixed labels: {average(scored, injected):+.6f}")
     for flag in (min, max):
         c = flag(scored, key=saving)
         print(f"  {flag.__name__} {c.rec.name} B={c.b.end.locator} A={c.a.end.locator}",

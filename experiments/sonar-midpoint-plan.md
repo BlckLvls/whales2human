@@ -342,3 +342,26 @@ check after scoring, mechanically add zero, half, one and two full
 corrections to observed gaps and rescore the same cases. This tests
 sensitivity of the loss conditional on labels. It is neither an estimate
 of detection probability nor independent evidence.
+
+### Positive and negative implementation checks
+
+Run `python -I experiments/midpoint . --checks`. The first check assumed
+one directed opportunity in a two-way sequence. It also contains the
+reverse orientation with no follow-up. Check the specified focal anchor
+for the arithmetic and retain both directions in the real analysis.
+A floating-point equality in a geometry check needed a tolerance.
+No field extraction changed. With the second clock perturbed by ±15 ms
+the forecast improves 60 to 56.5 ms, projected A 57.5 ms, lag 2 exact.
+In synthetic six-channel data both imposed ±12 ms corrections are
+recovered. The cone, prefix, coverage and earlier-return checks pass.
+On the original 186 targets, adding half, one or two copies of the
+correction after the fact yields −0.439394, −0.004125 and +1.127333 ms.
+The real case table is byte-identical.
+
+For an offline sensor check, use [Mine et al. v6.0](https://doi.org/10.5281/zenodo.24194869)
+species annotations on another section of the same December 19 S09
+recording, if alignment can be independently verified from waveforms.
+Check coverage of sperm-whale and competing killer-whale boxes by
+admitted marks and stable histories, against time-displaced boxes.
+Set timing rules before comparing marks. No new timing scores, model
+selection, adjustments to the detector, or additional independent dates.
