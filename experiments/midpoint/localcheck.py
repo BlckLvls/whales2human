@@ -1,7 +1,7 @@
 """Compare the companion phase calculation with rational exhaustive enumeration."""
 
 from fractions import Fraction as F
-from itertools import combinations, product
+from itertools import combinations, pairwise, product
 from random import Random
 from statistics import median
 
@@ -12,7 +12,7 @@ from localpair import extreme, minima
 def table(a, b, x, y, h):
     # Integer ticks throughout. Keep rational arithmetic even at an exact threshold.
     radius = h * 100000
-    p = median(j - i for i, j in zip(b, b[1:]))
+    p = median(j - i for i, j in pairwise(b))
     period = F(1450 * (p + 600) + radius, 1425)
     out = {}
     for i, j in product(range(3), repeat=2):
