@@ -103,6 +103,41 @@ def paths(files, receiver, ticks, radius, end):
     return {r.times: r.strong for r in result.routes}
 
 
+def earlier(c, inputs, bands, rad):
+    """For packet 78 stop before the processing buffer. Never look for companion B4."""
+    end = int(2 * (c.issue - 0.05)) * (FS // 2)
+    b = tuple(m.locator for m in c.b.marks[:3])
+    assert b[-1] + rad + 28 + blind.PAD < end and b[0] - rad - 28 >= blind.PAD
+    streams = [blind.source(inputs[k])[:, :end] for k in "BA"]
+    model = blind.Find(*streams, set(b), rad)
+    matches = model.paths(b, 0)
+    print("B1 to B3", end / FS, rad // 100, "ms", len(matches.routes), sum(r.strong for r in matches.routes))
+    if not matches.strong:
+        print("Abstain", matches.reason)
+        model.clear()
+        return
+    for h in (0, 50):
+
+        def previous(t, other, excess=h):
+            d_min = prior.ranges(bands, t)[0]
+            low = bearing.lower_range(d_min, (int(other) - t) / FS, 5)
+            return prior.transport(low, (c.b.end.locator - t) / FS, excess)
+
+        bounds = [sorted(previous(t, u) for t, u in zip(b, path.times)) for path in matches.routes]
+        radii = [min(row[i] for row in bounds) for i in (2, 1)]
+        radii.append(min(previous(t, max(model.near(t, 0)[0])) for t in b))
+        assert radii[0] >= radii[1] >= radii[2]
+        a = c.a.end.time - c.b.end.time
+        q = (bearing.C0 - bearing.V) / (bearing.C0 + bearing.V)
+        penalty = 2 * bearing.C1 * (bearing.U + bearing.V) * (a + 2 * bearing.EPS) / (bearing.C1 + bearing.V)
+        print("Range at B4, m", h, [round(max(0, r), 4) for r in radii])
+        for loss in (0, 30):
+            w = 1 - cos(radians(max(0, prior.angle(c) - loss)))
+            minimum = [(q * w * max(0, r) - h - penalty) / (bearing.C1 + bearing.U) for r in radii]
+            print("B3", h, loss, "ms", [round((v - 2 * bearing.EPS) * 1000, 5) for v in minimum])
+    model.clear()
+
+
 def example(root):
     inputs = {k: root / f"{WINDOW}_{k}.f32" for k in "BACD"}
     for k, p in inputs.items():
@@ -131,6 +166,7 @@ def example(root):
     assert abs(c.issue - issue) < prior.TOL
     b = tuple(m.locator for m in c.b.marks)
     a = tuple(m.locator for m in c.a.marks)
+    earlier(c, inputs, latched["A"], width("A", b[:3]))
     rad = width("A", b)
     initial = paths(inputs, "A", b, old["A"], end)
     wider = paths(inputs, "A", b, rad, end)
