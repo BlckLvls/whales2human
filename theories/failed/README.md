@@ -11,9 +11,12 @@ A failed prediction rules out a particular explanation under particular conditio
 | [F05 · Fast openings predict the listener moving deeper](fast-listener.md) | 0/9 fast vs 2/28 slower. No improvement over movement and activity. | Both movements occurred on one day. Check posture at the first arrival. |
 | [T-11 · A new voice breaks an ongoing rhythm](overlap.md) | The same 12 breaks in 24 pairs. Only five dates gave complete pairs. | Match position and both previous intervals. Account for missing continuations. |
 | [T-88 · A late third click predicts another](third-click.md) | The best shared weight could save only 0.14 ms on seven development dates and 0.86 ms on four transfer dates. | Check whether a whole stretch runs late before inferring turn-by-turn following. |
+| [T-18 · Raise the movement forecast after five fast clicks](acceleration.md) | The fixed +25% adjustment improved 26 forecasts and worsened 38 across 64 fast openings. | Fitting the effect across all 376 eligible cases barely changed average error. |
 | [W03 · Similar waves establish a direct path](vertical-order.md) | A high-correlation match exceeded the full array travel time. | Screen assignments against physical bounds before scoring responses. |
 | [T-82 · Today’s companion predicts later rhythm](later-repertoire.md) | The early advantage reversed, even in the same unit. | Check repeated short lags against both animals’ histories. |
 | [T-95 · Other whales’ recent feeding buzzes improve a forecast](shared-foraging.md) | Error increased on two of three recipients and overall. | Independent tag clocks and a full minute between donor data and target. |
+| [T02 · Use the latest non-focal opening](latest-gap.md) | The update lost on both May dates. | Repeating the last role-1 gap was more accurate on every date. |
+| [T02 - Follow the other opening](gap-change.md) | Moving halfway toward the other gap change raised error on both dates. | Compare with shrinking the prior change toward zero. |
 | [T02 · A second train splits the beat](sonar-midpoint.md) | The last gap beat the midpoint forecast in Hawaii and all three exploratory Norway comparisons. | Check when that particular pulse could have reached the recipient. |
 
 [Live questions](../current/) · [Experiment log](../../LOG.md) · [Source credits](../../SOURCES.md)
