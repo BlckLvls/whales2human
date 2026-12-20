@@ -1139,3 +1139,43 @@ The assignments are retrospective even if the inequality only uses
 earlier events. Preserve the two-omission time fit and the failed
 joint waveform tests whatever happens. No new data, forecast, search
 for clicks or change in the interpretation of the ambiguous identities.
+
+### Check the angular result away from the chosen example
+
+At c925d63 the two-station replay truncated both waveforms at issue.
+B4 gave the original and all 25 alternative routes even before opening
+the tails. The lower bound using only history was 182.65 ms for direct
+paths, 127.95 ms allowing 50 m excess at either pulse. The observed
+105.43 ms is shorter. Those numbers depend on the actual bearing being
+close to 110.72°. With excess paths, a true angle of 100° no longer
+suffices. The separate B5 rule needs 87.23° and allows at least
+59.50 ms of delay of the cue to the mobile source. These simple
+bounds count shared measurement errors conservatively. Keep them
+as the primary checks. Independently examine the joint error and
+motion refinement on this one packet as a sensitivity.
+
+To check selection of the example, apply the same simple bounds to
+all 424 scored Rec-B packets, using only the originally scheduled
+companion station (Rec-C, Rec-A on December 1). This is a separate
+analysis from the Rec-A check above. Keep the fixed broad and strong
+routes of the independent replay, including all alternatives. Require
+at least one strong B4 or B5 respectively, analyze them separately.
+Include the original two-station assignment when available. Check the
+most adverse end delay, ignore any cue assignment on the second
+station. Use the full packet even where the later outcome would not
+be knowable at issue. The case-78 truncation experiment stands alone.
+Recompute a lower bound on recorder spacing from the same one-second
+tracks used for the travel gates, minimum horizontal separation of
+their linear interpolants rounded down, guarding the last second.
+Use a 5 m position allowance per station, 3 ms per pick, 0 and 50 m
+excess, 10 and 15 m/s and 1440–1510 m/s. Take the smaller local
+angle from the two edge trees and require both. Report sensitivity to
+0, 5, 10, 20 and 30 degrees of downward error in that angle.
+
+Report coverage and overlap by day and with the previous order test.
+Retain abstentions including missing secondary tracks and show whether
+the measured error comparison changes on the remaining original rows.
+Never use an exclusion computed from the return for a forecast.
+No new sounds or selection rules for tracking. This is a check of
+whether any one observed pulse could have elicited the next one,
+conditional on the source, trajectory, timing and angular assumptions.
