@@ -12,6 +12,7 @@ from statistics import mean
 import analysis
 import bearing
 import blind
+import phase
 import predict
 import tetra
 from signals import HERE
@@ -67,7 +68,7 @@ def result(rows):
     return (
         len(rows),
         len(days),
-        round(mean(mean(r["gain_ms"] for r in g) for g in days.values()), 6) if rows else None,
+        round(float(mean(mean(r["gain_ms"] for r in g) for g in days.values())), 6) if rows else None,
     )
 
 
@@ -106,7 +107,8 @@ def summary(rows):
 def run(folder, out):
     groups = blind.packets(out)
     with (out / "independent_matches.csv").open() as f:
-        ref = {int(r["case"]): r for r in csv.DictReader(f) if float(r["shift_s"]) == 0}
+        all_matches = list(csv.DictReader(f))
+        ref = {int(r["case"]): r for r in all_matches if float(r["shift_s"]) == 0}
     for row in ref.values():
         for name in ("lag_min_broad_ms", "lag_max_broad_ms"):
             if row[name]:
@@ -127,6 +129,8 @@ def run(folder, out):
         events = {v for _, a, b in batch for v in a + b}
         rec = tetra.read(left, day, enc, 0.4)
         cases = {c.target.locator: c for c in next(predict.evaluate(rec))[1] if c.status == "scored"}
+        other = tetra.read(right, day, enc, 0.4)
+        tracks = predict.histories(other, predict.BUOY, Counter(), 1e-10)
         model = blind.Find(blind.source(left), blind.source(right), events, limits[name[:-6]] * 100)
         for i, ta, tb in batch:
             c = cases[tb[-1]]
@@ -144,10 +148,12 @@ def run(folder, out):
             for history in (tb[:-1], tb):
                 detail = check_angle(c, model, ref[i], pair, history, spacings[name[:-6]])
                 row.update({f"B{len(history)}_{k}": v for k, v in detail.items()})
+            phase.extend(c, tb, (left, right), model, tracks, row, spacings[name[:-6]], limits[name[:-6]])
             rows.append(row)
         model.clear()
     assert len(rows) == len({r["case"] for r in rows}) == 424
     summary(rows)
+    phase.report(rows, all_matches)
     with (out / "angles.csv").open("w", newline="") as f:
         w = csv.DictWriter(
             f, fieldnames=list(dict.fromkeys(k for row in rows for k in row)), lineterminator="\n"

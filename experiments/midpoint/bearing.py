@@ -5,6 +5,7 @@ from math import acos, cos, degrees, radians
 from pathlib import Path
 
 import blind
+import case78
 import numpy as np
 import paired
 import predict
@@ -78,6 +79,13 @@ def primary_angle(cue, mark):
 def spacing(positions, t):
     x = [np.array([np.interp(t, np.arange(180), col) for col in positions[k].T]) for k in "BA"]
     return np.linalg.norm(x[1] - x[0])
+
+
+def check_separations(tracks, t, offsets):
+    def point(k, at):
+        return np.array([np.interp(at, np.arange(180), col) for col in tracks[k].T])
+
+    assert all(np.linalg.norm(point("B", t) - point("A", t + dt)) >= case78.DISTANCE for dt in offsets)
 
 
 def report(early, distance, times, original, theta, a, gap):
@@ -154,6 +162,12 @@ def run(folder):
     degrees4 = primary_angle(before.a.end, b)
     dt4 = [(r[-1] - history[-1]) / tetra.RATE for r in four]
     distance4 = spacing(tracks, b.time)
+    assert degrees4 >= case78.THETA4 and abs(a - case78.CUE) < 1e-10 and abs(max(dt4) - case78.LAG4) < 1e-10
+    # One static-spacing construction within the separate 5 m position balls.
+    assert abs(spacing(tracks, 80) - case78.DISTANCE) < 0.01
+    assert all(np.linalg.norm(v[78:82] - v[80], axis=1).max() < 0.1 for v in tracks.values())
+    assert (4257, 4356, 4320, 4317) in {tuple(t - u for t, u in zip(r, history)) for r in four}
+    check_separations(tracks, b.time, [*dt4, h.end.time - b.time])
     print("At issue", stamp, "history-only routes", len(four), "cue after anchor", round(a, 6))
     calc = max(max(dt4), h.end.time - b.time)
     for excess in (0, 50):
@@ -172,12 +186,15 @@ def run(folder):
     assert target.locator == 8105431
     five = candidates(files, history + (c.target.locator,), limit, 180)
     dt5 = [(r[-1] - c.target.locator) / tetra.RATE for r in five]
+    degrees5 = primary_angle(c.a.end, c.target)
+    assert degrees5 >= case78.THETA5 and abs(gap - case78.GAP) < 1e-10 and abs(max(dt5) - case78.LAG5) < 1e-10
+    check_separations(tracks, c.target.time, [*dt5, target.time - c.target.time])
     report(
         False,
         spacing(tracks, c.target.time),
         dt5,
         target.time - c.target.time,
-        primary_angle(c.a.end, c.target),
+        degrees5,
         a,
         gap,
     )
