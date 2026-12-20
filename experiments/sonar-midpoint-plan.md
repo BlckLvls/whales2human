@@ -883,3 +883,32 @@ and any changed B4 assignment. Check both signs without using the
 prediction to pick a route. Include the same six time controls
 and report all available directions. Use Rec-A and C as consistency
 checks. No trial in this follow-up can rescue an ambiguous link.
+
+### Stress on the selected packet, without changing the match
+
+The prediction at 5f5d2d6 missed. On Rec-D the A train had 20 broad
+routes (5 strong). All four times on all routes fell inside the
+narrow predicted band (317.99 to 330.96 ms total span), versus no
+complete A on any of the six shifted searches. No B4 or B5 route
+passed the independent direction screen. No strong joint match on a
+shift. At Rec-A the broad lag range −92.77 to +5.07 ms includes both
+orders. At Rec-C the strong B5 routes have no strong B4 fit.
+The independent geometry reconstruction agreed on the large delay
+envelopes, including the far limit. Keep these as conditional checks.
+
+For the promised slip diagnostic, the windows have already been
+processed. Before inspecting individual neighboring pulses, take
+at most the eight seconds immediately preceding each packet and
+eight seconds after it on Rec-B. Use every mark within .105 of its
+A or B endpoint direction with corroboration. No requirement to be
+regular. Do not use the middle of the packet itself. On Rec-C use
+both the tight local direction within .105 of its matched endpoint
+and the direction-free peak list from 4d20bc1. Extrapolate the delay
+line from each possible set of four or five marks in the wide search.
+Count exterior pulses with a peak within ±5 ms, and ±15 ms. Compare
+the original assignment with the best nonnegative order and the
+best unrestricted. The comparison favors the many rivals, which is
+intentional. Report counts before and after. A change in direction or
+speed may break the extension. Compare the observed slope's support
+with shifting it one train period in either direction. Repeat on all
+nine reversals. No new data, no promotion of a rejected path.
