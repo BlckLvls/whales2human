@@ -59,8 +59,12 @@ also runs without recordings or external packages.
 ### Environment for full replay
 
 Tested on Python 3.12.13 with libsndfile 1.2.2. Use a new directory
-outside the checkout. The selected input files alone need about
-65 GiB. The full archive objects are much larger. Network reading
+outside the checkout. The selected inputs alone used **66.13 GiB**.
+We checked 143 Hawaii minutes and the survey workbook, 227 prepared
+Norway inputs, three annotation inputs and one Dominica workbook.
+Of those 375 files, 374 have byte digests. The station track check
+hashes the decoded arrays in B, A, C, D order instead of the container.
+The full archive objects are much larger. Network reading
 is confined to input acquisition and optional track verification.
 Keep the source files and the output directory private.
 
