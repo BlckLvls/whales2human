@@ -18,6 +18,8 @@ FLAGS = {"sw106a": 30655, "sw114b": 23390, "sw119a": 33470,
          "sw061b": 26830, "sw078a": 35600, "sw085a": 34260}  # W02
 MANIFEST = Path(__file__).with_name("inputs.sha256")
 HASHES = {name: h for h, name in (line.split() for line in MANIFEST.read_text().splitlines())}
+RETAGGED = "S14/dswp-2014-2016-retagged-maor-2025.csv"
+HASHES[RETAGGED] = "17b37605e56a21fb96bff301a2d43c4139693f7def23d4e3801d046026069856"
 
 
 def checked(root, name):
@@ -62,8 +64,9 @@ def read_calls(root, tags):
 def ambiguity(pair, calls, deadline):
     """Check all rows on the tag, including other REC labels. Only use visible marks."""
     for a in pair:
+        stop = min(max(a.marks[3]+2000, a.start+SEC), deadline)
         for b in calls:
-            if a == b or b.start > min(max(a.marks[3]+2000, a.start+SEC), deadline) or b.marks[-1] < a.start-SEC:
+            if a == b or b.start > stop or b.marks[-1] < a.start-SEC:
                 continue
             if any(abs(x-y) <= 2000 for y in b.marks if y <= deadline for x in a.marks[:4]):
                 return "collision"
@@ -203,6 +206,31 @@ def collect(root, tags):
     return cases
 
 
+def audit(root, rows, tags):
+    """Compare explicit focal flags after scoring. Do not change selection."""
+    original = {c.row: c for calls in read_calls(root, tags).values() for c in calls}
+    other = defaultdict(list)
+    with checked(root, RETAGGED).open(encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            if r["Tag"] in tags and int(r["nClicks"]) >= 4:
+                gaps = [round(float(r[f"ICI{k}"])*SEC) for k in (1, 2, 3)]
+                other[r["Tag"], round(float(r["TsTo"])*10000)].append((gaps, r["Focal"]))
+    for stage, dates in (("development", DEV), ("transfer", TEST)):
+        ids = {n for r in rows if r.day in dates.values() for n in (r.prior, r.cue.row)}
+        if not ids:
+            continue
+        counts = Counter()
+        for n in sorted(ids):
+            c = original[n]
+            nearby = other[c.rec[:6], round(c.start/100)]
+            hits = [flag for gaps, flag in nearby
+                    if all(abs(x-y) <= 2 for x, y in zip(c.gaps, gaps))]
+            if hits != ["0.0"]:
+                print("check S01 row", n, "S14 flags", hits, "same-start candidates", len(nearby))
+            counts["nonfocal" if hits == ["0.0"] else "unresolved"] += 1
+        print(stage, "distinct openings", len(ids), dict(counts))
+
+
 def ridge(train, y, test):
     center, scale = train.mean(axis=0), train.std(axis=0)
     scale[scale < 1e-12] = np.inf
@@ -302,10 +330,14 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--transfer", action="store_true")
     parser.add_argument("--details", action="store_true")
+    parser.add_argument("--audit", action="store_true", help="compare S14 focal flags after scoring")
     args = parser.parse_args()
-    rows = collect(args.root, DEV | TEST if args.transfer else DEV)
+    tags = DEV | TEST if args.transfer else DEV
+    rows = collect(args.root, tags)
     report(rows, args.transfer, "primary", args.details, primary=True)
     report([r for r in rows if r.features[8] <= 5], args.transfer, "stable", args.details)
     report([r for r in rows if r.isolated], args.transfer, "isolated", args.details)
     report([r for r in rows if r.features[8] <= 5 and r.recent <= 5],
            args.transfer, "still through decision", args.details)
+    if args.audit:
+        audit(args.root, rows, tags)

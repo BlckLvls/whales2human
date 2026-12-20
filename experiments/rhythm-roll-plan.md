@@ -119,7 +119,7 @@ two calls after normalizing away uniform changes in speed.
 
 ## Development challenge before transfer
 
-The [primary replay](https://github.com/BlckLvls/whales2human/commit/f7f2aa6)
+The [primary replay](https://github.com/BlckLvls/whales2human/commit/f7f2aa67fbe7c2ee8a162bfa351514cc491a3cc3)
 matched the independent development estimate. Only three dates contributed
 (1, 14, 162). Gains after date deletion ranged from −0.318917° to
 +0.377656°. The rotation tail was 0.911. The stable subset had only two
@@ -174,3 +174,10 @@ Focal flag in the [Assayag et al. release](https://github.com/MaorAssayag/coda-s
 Require a unique match by tag, start rounded to 0.1 ms and first three
 gaps within 2 µs each. Report misses and disagreements without changing
 the score. These tables share recordings and may share labels.
+
+The flag audit left seven development and two transfer openings
+unresolved, including the sole 16 April forecast. Retain them in the
+locked numbers and flag them in the [result](../theories/failed/rhythm-roll.md).
+The independent solver recovered all 91 test predictions and the
+rotation comparison. Retire the rule. Better source evidence and new
+encounters are needed before a new test.
