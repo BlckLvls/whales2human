@@ -134,6 +134,7 @@ def main():
     p.add_argument("inputs", type=Path)
     p.add_argument("--checks", action="store_true", help="run artificial examples only")
     p.add_argument("--paired", action="store_true", help="post-score comparison on synchronized buoys")
+    p.add_argument("--controls", action="store_true", help="check other soundscapes only")
     p.add_argument("--labels", action="store_true", help="align and check human species boxes only")
     p.add_argument("--calibration", action="store_true", help="check S09 archived emissions only")
     p.add_argument("--test", action="store_true", help="include the fixed transfer set")
@@ -146,6 +147,10 @@ def main():
     p.add_argument("--reach", action="store_true", help="audit selected lags at full resolution")
     p.add_argument("--audit", action="store_true", help="re-read prefixes through the first issue per day")
     args = p.parse_args()
+    if args.controls:
+        import tetra
+        tetra.controls(args.inputs / "S09")
+        return
     if args.labels:
         import annotations
         annotations.run(args.inputs)

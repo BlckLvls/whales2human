@@ -708,3 +708,28 @@ python -I experiments/midpoint "$D" --paired --test --out "$D/final"
 No change to the 0.5 ms criterion, five-date requirement, missing-case
 bounds, whole-clock shifts or interpretation. Keep every held-out
 window spent after the scoring.
+
+### Norway transfer at 57b3b19
+
+Neither nominal station yielded a pair. Exploratory 0.40 m on Rec-B
+yielded 424 of 524 conditionally followed, 31.710553 to 34.175340 ms.
+Only three of six score-bearing days had ≥10. Repeat last 27.012484,
+context 26.888878, context plus original shift 30.022300, context plus
+innovation 26.209124. On the companion views, 563 scores, 48.797748
+to 48.431349, only three days with ≥10 and 455 scores from January 11.
+The date-weighted gain .366399 becomes −1.129128 pooled. These are
+different samples from the same deployments.
+
+A small exploratory clue merits a check. On Rec-B the predeclared
+context comparison improved by 0.680 ms using only the unexpected
+component of A. S08's 17 observations improved .054 ms. These outcomes
+are already known. Recompute by date and with file rotations of that
+component, test adding it to median, last and blend on the same rows
+and to the **preceding** B change. Check exact duplication of pulse
+uses and nonoverlapping packets, removing sparse days together,
+dominant-day and missingness effects. A single favorable secondary
+number cannot rescue the original rule. Any follow-up measurement
+on the same dates remains exploratory.
+
+The planned negative context on December 4 has no Rec-B Top. Keep
+this as an unavailable window. Five extracts have all four channels.

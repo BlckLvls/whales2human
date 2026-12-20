@@ -106,3 +106,24 @@ def slices(folder, split, second=False):
                 raise ValueError(f"Wrong duration for {path.name}")
             verify(path, digests[path.name])
             yield path, row["day"], stem
+
+
+def controls(folder):
+    import predict
+
+    lines = (HERE / "check-windows.sha256").read_text().splitlines()
+    hashes = {Path(p).name: sha for sha, p in (line.split() for line in lines)}
+    with (HERE / "check-windows.csv").open() as f:
+        for r in csv.DictReader(f):
+            stem = Path(r["file"]).stem
+            if stem.startswith("2023-12-04"):
+                print(stem, "missing B Top")
+                continue
+            path = folder / f'{stem}_{r["starts"]}_B.f32'
+            verify(path, hashes[path.name])
+            for side in (.5, .4):
+                rec = read(path, stem[:10], stem, side)
+                _, cases, counts = next(predict.evaluate(rec))
+                print(stem[:10], r["context"], side, "peaks, local, supported, stable, paired, scored",
+                      counts["peaks"], counts["local"], counts["supported"], counts["stable"],
+                      len(cases), counts["scored"])
