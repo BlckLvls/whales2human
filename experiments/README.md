@@ -559,14 +559,17 @@ and maximum between-series correlations. Remote sheets have no header.
 
 [Plan and decision history](sonar-midpoint-plan.md) · [input versions, full replay and day counts](midpoint/) · [failed forecast](../theories/failed/sonar-midpoint.md)
 
-The two short checks use Python 3.11+ and no recordings. Verify the
-error comparison under missing returns and a conditional travel-time
-limit on one packet. The [full instructions](midpoint/README.md#reproduce)
+The four short checks use Python 3.11+ and no recordings. Verify the
+error comparison under missing returns, a travel-time limit, the
+three earlier-pair constraints and [another possible chronology](midpoint/slip.md).
+The [full instructions](midpoint/README.md#reproduce)
 cover pressure extraction, annotations and independently matched paths.
 
 ```sh
 python3 -I -S experiments/midpoint/bounds.py
 python3 -I -S experiments/midpoint/case78.py
+python3 -I -S experiments/midpoint/timingcheck.py
+python3 -I -S experiments/midpoint/slip.py
 ```
 
 ## Contributions

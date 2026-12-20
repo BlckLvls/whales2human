@@ -137,6 +137,41 @@ the midpoint there. This result needs no match to the cue on the
 other buoy. Selection of those 73 still depended on a scored return.
 [See the four examples and the assumptions](../../experiments/midpoint/angular-limit.md#which-half-of-the-beat).
 
+We then [hid the return labels](../../experiments/midpoint/prior.md)
+and went back to all 527 and 693 live opportunities. We widened
+the search and reserved the full processing interval. Only two of
+the four original examples still had coverage. Both kept the sign.
+A third B example came from a case with no detected target.
+Across the two views that gave 3/30 and 3/31 early cues forced
+past half. Requiring full margins for both detectors left 3/26 and
+2/29. These are selected timing checks on the same deployments.
+
+## Which event were we forecasting?
+
+The largest timing contradiction also has an alternative explanation.
+In [case C1](../../experiments/midpoint/slip.md) the proposed reply
+reached a buoy **185.94 ms after** the cue. Matching just the
+previous three pulses of both trains on the second buoy gave
+96 combinations. In every one, under the stated error and motion
+assumptions, the cue could reach the candidate recipient only
+**after** it had clicked, by at least 431.69 ms.
+
+Change the second buoy's assignment of three pulses. A different
+chronology fits the primary arrivals and all 19 angle comparisons
+within 30°. The animal could have received the cue **25.85 ms
+before** clicking. This alternative requires different extra path
+lengths on successive sounds and fails the original delay filter.
+Neither reconstruction tells us what actually happened.
+
+In that construction we issued the prediction **60.34 ms before**
+the buoy registered the return, but **33.41 ms after** the source
+emitted it. In a separate [clock audit](../../experiments/midpoint/deadline.md)
+the earlier matches would put emission before the forecast in
+72/314 and 101/418 checked returns. Deliberately misaligned
+recordings readily raised the same warning. These counts cannot
+estimate the rate of past emissions. They explain why the intended
+test of an animal needs its own clock.
+
 ## What survives
 
 Retire this timing adjustment. The [shared-rhythm question](../current/shared-rhythm.md)

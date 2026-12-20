@@ -1637,3 +1637,62 @@ emission. Never re-score a retrospectively filtered subset as a
 new prediction. A missed exclusion gives no guarantee of a future
 emission. A delayed or misassigned path can invalidate the example.
 No further forecast model, cohort or response search.
+
+### Final decisions on the clock checks
+
+No change to the original forecast, development or test data,
+assignment, scoring, or verdict. Every extension below is
+exploratory on the same [S09 recordings](../SOURCES.md#s09-whalesonic).
+
+1. With the [outcomes masked](midpoint/prior.md) (7780aa6,
+   fde5bed) there were 527 and 693 active histories. Four earlier
+   marks gave 61 and 72 tests. Among early cues, 3/30 and 3/31
+   crossed half under the specified tolerances. Only packets 211
+   and 241 of the original four had coverage. The three-mark test
+   reached 385 and 507 histories, with 23/183 and 24/247 crossings.
+   Keeping even isolated matches as possible gives none.
+2. With [earlier pairs and no bearings](midpoint/localpair.md)
+   (2da5d20, fb36f40, 3ae9309, 044addb), three actual returns were
+   conditionally too early, 1/148 and 2/233. On common coverage the
+   displaced comparisons already give 0/41 and 4/56 including
+   repetitions. The assignment check (99c35f7, 3290f87) removes
+   the B example because of a shared peak. That leaves 0/147 and
+   2/229. None has unique support for both earlier histories.
+3. [Changing the links](midpoint/slip.md) in the four selected
+   examples (1cc4aa4, b8a22d6, 3f23f27) allows waiting at the primary
+   angle. Only C1 passed the additional two-station angular challenge
+   for those substitutions. The substitutions and stationary
+   distances are illustrative, chosen after seeing the data. A
+   numerical search suggested a feasible region. We chose round
+   distances and verified them directly. A separate Codex check
+   recomputed the timing and the angles at both stations. We did
+   not switch to any further suggested substitutions after fixing
+   the four. The alternate C1 route fails the original delay fit.
+4. In the separate [issue-time audit](midpoint/deadline.md)
+   (87a1df6, e2ba6a1, 623ed50), 72/314 and 101/418 assigned
+   returns would already have been emitted at issue. Direct
+   integer-tick checks agreed on every positive. On common strong
+   support the flags were more frequent under displacement, 40
+   against 82 on 223 comparisons and 71 against 86 on 238. A
+   correct inequality with a false input match is not evidence of
+   a real past emission.
+
+These are SHA-256 checks of private derived files from the replay,
+before any aggregation. Use the original LF/CSV writer settings.
+
+```
+cf111099462633f071bdff6ed66c27eae8df3ce00a8e88c3f851850ae54e9e1b  prior-B.csv
+00d46efbdf0c497a6cdc66428200512fb77847a33e5c51cdb05b96bf165e40a9  prior-C.csv
+69c9172bec6e06d975e133eed7e44ac5d683f83c8208912eba52b157a5b38f6e  earlier-B.csv
+5aa71d70e402f297a8ac0599fc76999dcf46acdc09e568262ecd753b0716d12b  earlier-C.csv
+bc27b2e6039205dcc5e88e5b90f79d2172e267b04adbd48f58f82db777a09df8  separate-B.csv
+30065e1948a78bb25bc94acd718f61b9080a987ddbd9d9a435b5ca1ff97cee89  separate-C.csv
+1a0f5597621df80dad784e60cd9ce3eeb9fa7d51af30ac874a404a34c65df01d  deadlines-B.csv
+07bacd92a5dbd70441ac5dc2ebc67cff40357760152f98f5a8e05efa04288fda  deadlines-C.csv
+```
+
+Retire the correction on the measured arrivals. Neither the
+positive nor the negative timing examples can settle the behavior
+of an independently observed animal. A new test needs incoming
+sound at that animal and a local record of its movement and
+emissions, on untouched encounters.

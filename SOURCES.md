@@ -140,7 +140,12 @@ including the relative track digest and per-emission hashes.
 Channel and bottom-hydrophone metadata were also inspected to assess
 recorder availability and separation. No bottom recordings used in
 this comparison. Timing, geometry calculations, summaries and error
-tables are new. Neither sound nor geographic coordinates included.
+tables are new. The [derived earlier matches](experiments/midpoint/earlier-ticks.json)
+and [substitution checks](experiments/midpoint/slip.py) use three
+January 11, 2024 slices (6300 and 9900 seconds on Rec-B and
+6300 seconds on Rec-C, with the opposite station for alignment).
+They include sample offsets, local delay estimates and hypothetical
+relative ranges. Neither sound nor geographic coordinates included.
 
 ## S09P WhaleSonic processing
 

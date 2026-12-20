@@ -275,6 +275,7 @@ do
   "$PYTHON" -Es -u "$M/pulsecheck.py" "$D" "$D/out" "$view"
 done
 "$PYTHON" -Es -S "$M/deadlinecount.py" "$D/out"
+"$PYTHON" -Es "$M/deadlineverify.py" "$D" "$D/out"
 ```
 
 Expect 250 rational enumerations, two separate 200,000-scene
