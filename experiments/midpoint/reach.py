@@ -15,12 +15,21 @@ SLOW, SPEED = 1400, 10
 
 def ceiling(x, y, separation, speed=SLOW):
     """Necessary upper bound at the lower-lag receiver. See proof in the report."""
-    if x >= y:
+    if y - x <= 1e-12:
         return inf
-    return separation**2 / (2*speed*(sqrt(y)-sqrt(x))**2)
+    return (separation*(sqrt(y)+sqrt(x))/(y-x))**2 / (2*speed)
 
 
-def conservative(lags, pos, error):
+def refined(x, y, d, r, s):
+    """All units metres. r and s are lower bounds on absolute path differences."""
+    if max(r, s) > d or y <= x:
+        return inf
+    a = sqrt((d*d-s*s)*y)
+    b = sqrt((d*d-r*r)*x)
+    return x/2 + ((a+b)/(y-x))**2/2
+
+
+def conservative(lags, pos, error, picks=None):
     """Allow for errors in both picks and movement between arrivals."""
     ratio = SPEED/SLOW
     caps = []
@@ -31,7 +40,14 @@ def conservative(lags, pos, error):
         y = (lags[k] - 2*error) * (1-ratio)
         d = (abs(pos[j]-pos[k])+1) / (1-ratio)
         extra = (abs(pos[j]-pos[3])+1) / (1-ratio) if j != 3 else 0
-        caps.append(ceiling(x, y, d) + extra)
+        cap = ceiling(x, y, d)
+        if picks and cap < inf:
+            a, b = picks
+            motion = ratio*(lags[j]+lags[k]+4*error)
+            r = SLOW*max(0, abs(a[k]-a[j])/500000 - 2*error - motion)
+            s = SLOW*max(0, abs(b[k]-b[j])/500000 - 2*error)
+            cap = min(cap, refined(SLOW*x, SLOW*y, d, r, s))
+        caps.append(cap + extra)
     return max(caps)
 
 
@@ -93,8 +109,11 @@ def measure(folder, intervals, cases):
                 continue
             r["status"] = "matched"
             r.update({f"lag{j+1}_ms": 1000*lags[j] for j in sorted(lags)})
+            for event, picks in (("cue", a), ("return", b)):
+                r.update({f"{event}{j+1}": picks[j] for j in sorted(picks)})
             for e in BUDGETS:
                 r[f"cap_{e}_m"] = conservative(lags, pos, e/1000)
+                r[f"refined_{e}_m"] = conservative(lags, pos, e/1000, (a, b))
     return rows
 
 
@@ -104,8 +123,8 @@ def summary(rows):
     for e in BUDGETS:
         if not valid:
             return
-        key = f"cap_{e}_m"
-        caps = np.array([r[key] for r in valid])
-        best = valid[caps.argmin()]
-        print(f"  ±{e} ms: {np.isfinite(caps).sum()} finite, {sum(caps<500)} below 500 m,",
-              f"{sum(caps<1000)} below 1 km, min {min(caps):.3f} m", best["file"], best["b"])
+        for mode in ("cap", "refined"):
+            caps = np.array([r[f"{mode}_{e}_m"] for r in valid])
+            best = valid[caps.argmin()]
+            print(f"  {mode} ±{e} ms: {np.isfinite(caps).sum()} finite, {sum(caps<500)} below 500 m,",
+                  f"{sum(caps<1000)} below 1 km, min {min(caps):.3f} m", best["file"], best["b"])

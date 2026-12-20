@@ -7,7 +7,7 @@ import numpy as np
 
 from analysis import predictions
 from predict import evaluate
-from reach import ceiling, conservative
+from reach import ceiling, conservative, refined
 from signals import Mark, RATE, Recording, paths
 
 
@@ -82,17 +82,32 @@ def propagation():
     limit = norm(p-q)**2 / (2*(np.sqrt(y)-np.sqrt(x))**2)
     assert np.all(limit+1e-10 >= np.where(x <= y, norm(p), norm(q)))
     assert isclose(ceiling(0., .01, 28.), 28.) and np.isinf(ceiling(.1, .1, 42))
+    # Keep both inter-phone differences. Exercise the analytical refinement.
+    lo = np.where((x <= y)[:, None], p, q)
+    hi = p + q - lo
+    for u, v, b, d, r, s in zip(np.minimum(x, y), np.maximum(x, y), norm(lo),
+                                norm(p-q), abs(norm(q-a)-norm(p-a)), abs(norm(p)-norm(q))):
+        assert refined(u, v, d, r, s) >= b-1e-10
     # Perturb picks on two pairs and test the weaker motion-adjusted ceiling.
     pos = np.array([-42., -41., -40., 0., 1., 2.])
+    for l, h, e in ((.052320, .054080, .00025), (.061106, .066014, .001),
+                    (.050434, .063246, .003)):
+        assert np.isinf(conservative({3: l, 5: l, 0: h, 2: h}, pos, e))
     d = np.array([1., 0., 0.])
     finite = 0
     for u, v, t in zip(a[:2000]*500, p[:2000]*500, flight[:2000]*500):
-        lags = {}
+        cue, target = {}, {}
         for j in (0, 2, 3, 5):
             z = v+pos[j]*d
-            lag = (t+np.linalg.norm(z)-np.linalg.norm(z-u))/1500
-            lags[j] = max(0., lag*(1+rng.uniform(-.006, .006))+rng.uniform(-.0005, .0005))
-        cap = conservative(lags, pos, .00025)
+            end = (t+np.linalg.norm(z))/1500
+            lag = end-np.linalg.norm(z-u)/1500
+            start = end-lag*(1+rng.uniform(-.006, .006))
+            cue[j] = round(start*500000) + rng.integers(-124, 125)
+            target[j] = round(end*500000) + rng.integers(-124, 125)
+        lags = {j: (target[j]-cue[j])/500000 for j in cue}
+        if min(lags.values()) < 0:
+            continue
+        cap = conservative(lags, pos, .00025, (cue, target))
         assert cap >= np.linalg.norm(v)
         finite += np.isfinite(cap)
     assert finite > 0
