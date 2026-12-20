@@ -1,0 +1,84 @@
+# T02 · Will the wearer start its next coda with a long gap?
+
+Plan before scoring, 20 December 2026 · @BlckLvls with OpenAI Codex.
+[W03](../discoveries/paired-starts.md) and [F01](../theories/failed/rapid-invitation.md)
+motivate a narrower test of [T02](../theories/current/shared-rhythm.md).
+A long first gap from another source should raise the chance of a long
+first gap in the tag wearer's next recorded coda. The strongest rival is
+that both already favor the same rhythm at this stage of an exchange.
+When the openings disagree, also count how often the wearer follows the
+new cue versus repeating itself.
+
+## Inputs and split
+
+We saw the launch results and examples, [PR #1](https://github.com/DenisSergeevitch/whales2human/pull/1)
+on depth, published research, headers, tag and role inventories and file
+metadata. No sequences scored or response rows inspected for this test.
+
+- Use [Assayag, Gero, Paradise & Diamant](https://doi.org/10.1080/09524622.2026.2684665)
+  [DSWP annotations](https://github.com/MaorAssayag/coda-sequences-relations-and-prediction/blob/aab40e2bac7bf2dae2c3b9b2b752ba262b66fc93/dataset/dswp-2014-2016-retagged-maor-2025.csv),
+  SHA-256 `17b37605e56a21fb96bff301a2d43c4139693f7def23d4e3801d046026069856`.
+  Use raw timings and focal flags, never precomputed pairs or histories.
+  One tag per [development date](README.md#which-recordings-count),
+  sw106a, 114b, 119a, 061b, 078a, 085a, 090a. Hold out each whole date
+  in turn. This is exploratory reuse. Skip all six spent dialogue dates.
+- Reserve sw103a (12 April 2016, absent from the S01 dialogue file)
+  and transfer to [S04](../SOURCES.md#s04-may-recordings) sw140b and
+  sw143a (20 and 23 May 2018). Use the launch inventory except disputed
+  140b/27 and 143a/8. Freeze before opening these outcomes. Fit once on
+  development only. These are other dates, already published, with May
+  used for other launch questions. Report separately even on failure.
+
+## Forecast and guards
+
+Within a recording let A be a non-focal onset and B the focal wearer.
+At **500 ms after A** use just its first interval (15–500 ms), long if
+at least 200 ms, the lower limit for W03's split opening. Fixed time
+prevents a longer interval buying a later prediction. Require B's last
+start in the preceding 16 s with a measurable opening and no marked B
+click from 100 ms before A through decision. Abstain on competing starts
+in that window or coincident marks within 2 ms of the opening. Take the
+first eligible cue per pending return. Release at B's next start or 8 s
+after decision. Never look ahead for a better cue.
+
+Score the **first** subsequent B start within those 8 s using the same
+200 ms threshold on its first gap. Count missing, overlapping or ambiguous
+follow-up separately, never as silence. Audit prior and response credits
+for same-day double focal claims (different tags, same length, at least
+four clicks and all gaps within 2 ms). Separate these from the score.
+Check echoes, short leads and May source levels on audio. Times are
+arrivals on one recorder. Neither hearing nor distinct identities follow
+from the labels.
+
+## Decisions
+
+Compare ridge probability forecasts (standardize on training rows, penalty
+10 on slopes, clip to [0,1]). Baseline uses B's last gap and class, time
+since B, recent pace and trend where known, counts and fractions long for
+both roles in the prior 16 s and the last other opening. Add just A's
+long/short bit. Primary gain is the decrease in mean squared probability
+error (Brier score), averaged equally over dates. Show each date and
+refit after deleting each. Rotate cue bits cyclically within recording
+and last B class, refitting for 1,999 random draws (seed 20261220).
+Report the upper tail including the observed arrangement. Also add
+prior depth, vertical speed and pitch to both forecasts where
+[S06 v2](../SOURCES.md#s06-depth-and-posture) permits.
+
+Require 50 development returns across four dates with at least ten of
+each cue and outcome class. Seek gain ≥0.01, positive cue slopes and
+positive gains after each date deletion, rotation tail ≤0.05 and no
+reversal with movement. A nonpositive gain or loss of the specified
+advantage under controls defeats this forecast here. Sparse evidence is
+inconclusive. For transfer require positive gain on at least two dates
+and ≥0.01 overall, with at least 20 returns and three of each class.
+No changing thresholds on the reserved sample.
+
+Planned replay from the root with external inputs under D
+
+```sh
+python3 -I experiments/next_opening.py "$D" --details
+python3 -I experiments/next_opening.py "$D" --transfer --details
+```
+
+Print eligible and excluded counts, long returns per cue class, misses
+and source locators, predictions and scores. Recount independently.
