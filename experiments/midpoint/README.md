@@ -13,6 +13,7 @@ same primary records can support opposite chronologies.
 | Could another strength of adjustment win? | [Error bounds, missing returns and wrong matches](limits.md) |
 | Could the simulation seed explain the failure? | [All day resamples and bounds for all file rotations](#verify-the-uncertainty-without-a-random-seed) |
 | Which packets qualified and how were they scored? | [Forecast and counts](#forecast-and-counts) |
+| Did all forecasts point to a future recorder time? | [Check issue and the target horizon](#were-the-predicted-times-still-in-the-future) |
 | Did we measure the right species or calibrate the array? | [Measurement checks and negative controls](audits.md) |
 | What if the same pulses arrived in the other order? | [Independent search, alternative assignments and the fourth station](opposite-order.md) |
 | Can we say anything even with two positive gaps? | [Range and phase constraints](arrival-bound.md) |
@@ -200,9 +201,12 @@ This optional pressure check rereads each available single-cue
 recording only through issue time. Run it after the main replay.
 
 ```sh
+"$PYTHON" -I -S "$M/horizon.py" "$D/out"
 "$PYTHON" -Es -u "$M/prefixes.py" "$D" "$D/out"
 ```
 
+The first command checks [both ends of the prediction window](#were-the-predicted-times-still-in-the-future)
+on the stored tables. The second reads the pressure again.
 Compare **all** marks through the cutoff, erase the marks in the
 last 50 ms, then compare both histories, the pre-cutoff return
 flag, all input features, the issue time and all ten fixed
@@ -441,6 +445,46 @@ Require 30 training cases. C has five. No movement, prey field
 or independently verified receiver identity is available. The
 last row adds d minus the projected correction. Its small initial
 gain on B failed on X. [More controls](audits.md#alternative-forecasts).
+
+### Were the predicted times still in the future?
+
+The [recorder clock audit](../sonar-midpoint-plan.md#verify-the-recorder-horizon-on-the-stored-forecasts)
+checks a different question from whether the [source had already
+emitted a sound](deadline.md). An eligible last gap can be as
+short as 308 ms when issue comes at 312.5 ms. We therefore
+reconstructed all ten fixed predictions in twentieths of a sample
+from the A and B locators in the offline replay. On every scored
+row every predictor including the fitted alternatives gives a time
+after issue and no later than 1.5P.
+
+Minimum **lead past issue** among the ten fixed predictions, in
+ms. The last column instead uses the assigned arrival. Do not
+add counts across the three nested samples.
+
+| Set | Scored | Issued | Including returns during processing | Earliest scored arrival after issue |
+| --- | ---: | ---: | ---: | ---: |
+| H | 42.4032 | 17.4224 | 17.4224 | 12.860 |
+| B | 5.9450 | 4.6130 | 4.6130 | 0.135 |
+| C | 13.6140 | 13.6140 | 6.0825 | 1.315 |
+| X | 18.6250 | 13.8275 | 13.8275 | 11.150 |
+
+Across the broadest samples (42, 527, 693 and 556 cases), none
+of the ten fixed times goes beyond the horizon. The smallest
+remaining margins are 207.5008, 152.9845, 158.761 and 148.794 ms.
+The nominal B and C arrival leads include one and three measurements
+within the 3 ms pick tolerance used in the physical checks. Their
+true receipt after issue is not assured.
+
+Two fitted predictions on **one unscored B row** fall before issue.
+On January 11 at offset 2700 s in the 08:00:48 file, B4 at tick
+9083666 has P = 476.33 ms, L = 421.31 ms and issue 407.2475 ms
+after B4. The context estimate is 415.28257 ms. Adding d gives
+405.83307 ms and adding only the unexpected shift gives
+405.49607 ms. Neither is a future time there. No accepted return
+was detected. The [missing-target calculation](audits.md#was-the-cue-surprising)
+for the unexpected shift keeps this row. Its two-sided allowance
+is still conservative by the triangle inequality. We did not clip
+either time or change any score.
 
 ### By day group
 

@@ -1776,3 +1776,13 @@ arrival against both times. Do not move, discard or replace
 any prediction or score. If any predictor lies outside the target
 window, its error can still be calculated but it cannot identify
 an admissible return there. Show such cases and qualify the verdict.
+
+The [horizon check](midpoint/README.md#were-the-predicted-times-still-in-the-future)
+following 345958a reproduced all fixed times from both replay
+directories. All fell inside the recorder window, even keeping
+the 15 buffer misses. All 1,449 scored arrivals are inside as
+measured. We also checked the existing 3 ms timing allowance
+after noticing a 0.135 ms margin. One B and three C receipts
+fall within it. Two fitted controls on a single B row with no
+target fall before issue. This limits their interpretation and
+changes no scored case.
