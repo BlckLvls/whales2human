@@ -46,6 +46,26 @@ def upper(b1, b2, b3, b4, a, y, r):
     return max(bound)
 
 
+def median_upper(b1, b2, b3, b4, a, y, r):
+    """Same upper gain in fortieths of a sample, against the uncorrected median."""
+    candidates = []
+    for sign in (1, -1):
+        # Orient the clock so the signed comparator residual is Y minus forecast.
+        i, j, k, z, u, w = (sign * t for t in (b1, b2, b3, b4, a, y))
+        z -= r
+        w += r
+        # Minimum of each gap, then minimum possible max for each pair (doubled).
+        g1, g2, g3 = j - i - 2 * r, k - j - 2 * r, z - k - r
+        p2 = min(
+            max(2 * g1, 2 * g2, k - i - 2 * r),
+            max(2 * g2, 2 * g3, z - j - r),
+            max(2 * g1, 2 * g3),
+        )
+        center = 36 * z + 19 * p2 + 4 * u
+        candidates.append(40 * (w - z) - 20 * p2 - max(0, abs(40 * w - center) - 4 * r))
+    return max(candidates)
+
+
 def average(rows):
     days = defaultdict(list)
     for day, value in rows:
@@ -66,6 +86,12 @@ def stress(rows, rate):
     assert high == average(limits) / (40 * rate)
     print("pooled upper", round(sum(g for _, g in limits) / (len(limits) * 40 * rate), 8))
     print("observed / upper at 3 ms", *(round(float(x), 8) for x in [measured, high]))
+    against_median = [(d, median_upper(*p, 3 * rate)) for d, p in selected]
+    print(
+        "upper over median / pooled",
+        round(float(average(against_median) / (40 * rate)), 8),
+        round(sum(g for _, g in against_median) / (len(selected) * 40 * rate), 8),
+    )
     if measured < 0 <= high:
         print("day, count, observed, upper")
         for day in sorted(set(d for d, _ in selected)):

@@ -1932,3 +1932,27 @@ or L suffices to rule out beating both on that sample, with
 everything else fixed. Compute exact ceilings and check the
 second set of row maxima with separate linear programs. This is
 a post hoc bound only. No new selections, forecast or noise law.
+
+The P-only ceilings were positive in all four sets. The two
+separate ceilings agreed with independent linear programs on
+2,898 row contrasts. Only B has both ceilings positive at equal
+day weights. This alone does not show that both can be reached
+on one configuration.
+
+**Final joint stress.** The previous B example lost to P by
+7.485 ms on December 1, which supplies just one score, while the
+separate upper gains over P and L on that row are +5.076 and
++5.177 ms. The difference alone could change the result of both
+comparisons. Keep the first B example. To check simultaneous
+feasibility, first replace only that day's change using B
+displacements (0, +3, +1, −3), A (0, 0, 0, −3) and return +3
+in ms, calculated from the observed intervals to bring the last
+two B gaps close together. If necessary, search shifts within
+the same box on the four scores from groups below ten, leaving
+the 420 other scores fixed. Require the same 544 assignments,
+statuses and coverage at issue. Check both mean gains, omission
+of each day and pooled results. The aim is one positive signed
+gain over both baselines or a clear limit to the test. We will
+not tune this example to hit another target. No such example
+can fix the lack of five well-populated days. No adjusted mark
+will be used in the original scoring or released as ground truth.
