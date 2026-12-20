@@ -733,3 +733,36 @@ on the same dates remains exploratory.
 
 The planned negative context on December 4 has no Rec-B Top. Keep
 this as an unavailable window. Five extracts have all four channels.
+
+### Order reversals require an adversarial check
+
+After 57b3b19, before inspecting Rec-A and Rec-D waveforms. The two
+0.40 m views of 424 Rec-B scores permit 31 paired timing assignments
+versus none under the 48 joint time shifts. Nine reverse order by over
+10 ms, all on January 11. None of the 31 passed all three waveform
+checks. A timing path may be an echo, different source, or a one-beat
+slip. No claim about direct arrivals. The five available negative
+contexts produced stable endpoints (18 at 0.40 m, all on the three
+killer-whale days) but zero eligible pairs on either scale.
+
+Test every joined window on [the other stations](midpoint/witness.csv),
+including development and all positive orders. These are new views
+of selected examples, never new encounters. Reapply the four-mark
+history and companion return match unchanged, with a travel limit
+for each station pair. Also look for witnesses of either train on
+its own. Require an independently matched target when checking a
+B train. Preserve negative results. Do not infer that the recorded
+pulse must have been the direct path.
+
+An adversarial alternative search at Rec-C will ignore direction.
+Use every 3.5–19 kHz Top power maximum within ±4 ms above eight times
+the prior median (more permissive than ±8 ms, 25 times). Enumerate
+all complete 4-pulse A and 5-pulse B assignments bounded by travel,
+affine delay drift ≤15 ms/s and residual ≤2 ms, then stress with
+30 ms/s and 5 ms. Count alternative assignments with a nonnegative
+gap even if the alternative is weaker. Include the original picks in
+the candidate list. Check whether another matched sequence could
+change the order, as well as adjacent-pulse substitutions. Report
+clustered repetitions and unresolved events. Another analyst received
+all 424 shuffled references without companion matches or lag signs,
+for a separate timing check using their own rules.
