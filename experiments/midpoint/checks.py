@@ -115,6 +115,8 @@ def propagation():
 
 
 def check():
+    import flexible
+    flexible.verify()
     assert clocks(10) == [40, 37.5, 38.5, 0]
     assert clocks(15) == [60, 56.5, 57.5, 0]
     imposed(.18)

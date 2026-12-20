@@ -8,6 +8,7 @@ import numpy as np
 from scipy import ndimage
 
 import continuity
+import flexible
 import paired
 import predict
 import tetra
@@ -60,6 +61,7 @@ def rivals(c, times, limit, link, station):
                       label+"_max_gap_ms": max(gaps, default="")})
     if end.time-a.end.time < -.010:
         found.update(continuity.neighbors(c, station, link, ac, bc, times))
+    found.update(flexible.account(c, times, limit, station.end+.038))
     return found
 
 
