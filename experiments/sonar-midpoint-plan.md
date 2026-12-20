@@ -313,3 +313,32 @@ look for reversed order and test decoy matches before interpreting
 any across-buoy link. Such offline checks cannot select or rescue
 primary forecasts. A summary mentioning sperm whales does not classify
 each pulse. Echoes and different species remain possible.
+
+### Closely related work and overlap check, before transfer
+
+After freezing the schedules I found
+[T-91, @abarsegov](https://github.com/DenisSergeevitch/whales2human/pull/91).
+Our first plan 411fea2 and that public draft both ask about the middle
+of an unfinished gap. T-91 uses 80–400 ms gaps inside S01 codas,
+other-day neighbors and a different adjustment. This branch tests
+longer, stable pulse trains on independent data, with spatial checks
+and no S01 rows. It cannot reproduce T-91's coda estimate.
+[#87, @vezmenov](https://github.com/DenisSergeevitch/whales2human/pull/87)
+tests a close *preceding* pulse and also uses Norway. Review possible
+date overlap. Do not count different analyses on the same recordings as
+independent evidence.
+
+Of the 137 held-out S08 files, 3 fall in F01's listed minutes, 12
+in [#55's manifest](https://github.com/vezmenov/whales2human/blob/6e7df576060b9c85d7005d04c4c1879eb141e56a/experiments/pacific-arrival.sha256)
+and 1 in [#74's](https://github.com/TeaOwl/whales2human/blob/a1d06e40f2a39c8cf19c13ecd3a4eed4363df299/experiments/array-pace.sha256).
+The union is 15. Repeat the score after removing **all** 11 day groups
+touching a date in those three lists (63 minutes remain), including
+dates with no exact file in common. This is a sensitivity, not a
+guarantee that the remaining audio is novel.
+
+Before transfer, include a synthetic check of a real imposed shift,
+the two independent clocks and the distance inequality. For a size
+check after scoring, mechanically add zero, half, one and two full
+corrections to observed gaps and rescore the same cases. This tests
+sensitivity of the loss conditional on labels. It is neither an estimate
+of detection probability nor independent evidence.
