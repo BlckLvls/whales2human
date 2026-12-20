@@ -1179,3 +1179,34 @@ Never use an exclusion computed from the return for a forecast.
 No new sounds or selection rules for tracking. This is a check of
 whether any one observed pulse could have elicited the next one,
 conditional on the source, trajectory, timing and angular assumptions.
+
+### Where the phase premise itself breaks
+
+The first batch angular replay stopped before reporting counts because
+the saved broad lag columns came back as strings. Cast the two nonempty
+columns to floats before the same label function. At a380766 the B4 and
+B5 screens cover 303 and 255, union 308. The union excludes 46 replies
+with direct bearings as estimated and 25 allowing 50 m and a 30°
+reduction. Only one of those 25 is outside January 11. It is important
+to keep missing paths, shared marks and the uncertainty of the angular
+and species assignments visible. This is no species rate.
+
+One last diagnostic on these same 424. The original 31 paired links
+yield a listener phase above half a cycle in 8/13 early cases and
+above three quarters in 10/31 at 3 ms. None passed all three waveform
+checks. Can the B4 geometry by itself rule out early arrival even
+before asking about the return? Use the same B4 support, angles,
+speeds, position, time and excess budgets as above. Compare the lower
+bound on cue arrival relative to B4 emission with a conservative upper
+bound on the median of the last three emitted gaps. Report half-cycle
+crossings for early cues and three-quarter crossings for all. Check how
+often the complete B4 search band could even have arrived by issue and
+recheck such cases with both waveforms truncated. Report how often B4
+and B5 individually pass the strong screen on the existing six shifts.
+As a retrospective sensitivity, expand the B4 alternatives with all
+penultimate times in the broad B5 solutions and include all independent
+single-track delay matches from the earlier two-station screen. Check
+joint B4/B5 support, overlap of the flags and repeated pulses. These are
+controls for a conditional exclusion, never filters for choosing a new
+forecast. Keep the schedule and unqualified losses, no further selection
+or expansion of the evidence.
