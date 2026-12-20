@@ -8,6 +8,7 @@ from math import dist, sqrt
 import numpy as np
 
 import predict
+import reach
 import tetra
 from signals import HERE
 
@@ -91,8 +92,12 @@ def audit(rec, other, left, right, limit):
                 ticks = b.end.locator, a.end.locator, t.locator
                 bits = [consistent(left, right, row[k], j) for k, j in zip(("b", "a", "target"), ticks)]
                 row.update(other_b=ticks[0], other_a=ticks[1], other_target=ticks[2],
+                           period=c.b.period,
                            other_phase=(a.end.time-b.end.time)/b.period, other_lag_ms=1000*(t.time-a.end.time),
                            wave_b=bits[0], wave_a=bits[1], wave_target=bits[2])
+                delay = max(a.end.time-b.end.time, c.a.end.time-c.b.end.time)
+                for e in reach.BUDGETS:
+                    row[f"lower_{e}"] = reach.lower_phase(delay, c.b.period, e/1000)
         row["decoys"] = sum(decoys)
         yield row
 

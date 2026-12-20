@@ -13,6 +13,30 @@ BUDGETS = (.25, 1, 3)  # ms per arrival
 SLOW, SPEED = 1400, 10
 
 
+def lower_phase(delay, period, error, animal=15):
+    """Earliest possible phase at B, assuming direct paths. Times in seconds."""
+    ratio = ((SLOW-SPEED)*(SLOW-animal)) / ((SLOW+animal)*(SLOW+SPEED))
+    return ratio * max(0., delay-2*error)/(period+2*error)
+
+
+def listener(row, sound, case, cue, pos):
+    try:
+        anchor = arrivals(sound, case.b.end, pos)
+    except ValueError as exc:
+        row["phase_status"] = str(exc)
+        return
+    gaps = {j: (cue[j]-anchor[j])/500000 for j in cue}
+    if (gaps[3]-gaps[0])*(gaps[5]-gaps[2]) <= 0:
+        row["phase_status"] = "Check cluster"
+        return
+    delay = min(max(gaps[3], gaps[0]), max(gaps[5], gaps[2]))
+    row.update(phase_status="checked", period=case.b.period, measured_phase=case.phase,
+               full_history=int(all(m.corroboration is not None for m in case.a.marks+case.b.marks)))
+    row.update({f"anchor{j+1}": anchor[j] for j in sorted(anchor)})
+    for e in BUDGETS:
+        row[f"lower_{e}"] = lower_phase(delay, case.b.period, e/1000)
+
+
 def ceiling(x, y, separation, speed=SLOW):
     """Necessary upper bound at the lower-lag receiver. See proof in the report."""
     if y - x <= 1e-12:
@@ -114,12 +138,15 @@ def measure(folder, intervals, cases):
             for e in BUDGETS:
                 r[f"cap_{e}_m"] = conservative(lags, pos, e/1000)
                 r[f"refined_{e}_m"] = conservative(lags, pos, e/1000, (a, b))
+            listener(r, sound, c, a, pos)
     return rows
 
 
 def summary(rows):
     valid = [r for r in rows if r["status"] == "matched"]
     print("  order audit", len(valid), "matched of", len(rows))
+    phases = [r for r in valid if r["phase_status"] == "checked"]
+    print("  phase audit", len(phases), "with checked anchors")
     for e in BUDGETS:
         if not valid:
             return
@@ -128,3 +155,9 @@ def summary(rows):
             best = valid[caps.argmin()]
             print(f"  {mode} ±{e} ms: {np.isfinite(caps).sum()} finite, {sum(caps<500)} below 500 m,",
                   f"{sum(caps<1000)} below 1 km, min {min(caps):.3f} m", best["file"], best["b"])
+        for cutoff in (.50, .75):
+            applicable = [r for r in phases if r["measured_phase"] < cutoff]
+            cross = [r for r in applicable if r[f"lower_{e}"] > cutoff]
+            print("  lower phase above", cutoff, "at", e, "ms", len(cross), "of", len(applicable),
+                  "full history", sum(r["full_history"] for r in cross), "of",
+                  sum(r["full_history"] for r in applicable))

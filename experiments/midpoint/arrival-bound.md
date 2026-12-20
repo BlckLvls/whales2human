@@ -112,3 +112,37 @@ method. These are conditional sensitivity budgets, not measured errors.
 Run `python -I experiments/midpoint . --checks` to verify constructed
 cases. Numerical examples check the implementation. The inequalities
 above do not depend on an assumed distribution of source locations.
+
+## A one-sided test of the predicted direction
+
+An early arrival at a distant phone can be late at B. The converse
+has a physical constraint. For a given phone let a be the recorded
+time from B's anchor to A's cue, and P the median of the last three
+recorded B intervals. Let τ be time at B from emitting the anchor
+to receiving the cue. Let P* be the median of B's actual emission
+intervals. Assume the same direct wavefronts and errors as above.
+Allow movement up to v = 15 m/s for B and u = 10 m/s for the phone.
+
+Let a₀ be the true arrival gap at that phone. Travel from A straight
+to the phone is at most travel via B at the instant B receives A.
+The remaining distance differs from the B-anchor path by at most
+v|τ| + u|a₀|. Consequently a₀ ≤ τ + (v|τ| + u|a₀|)/c.
+If a₀ > 0 then τ > 0, and τ ≥ a₀(c−u)/(c+v).
+
+For an actual B gap g and corresponding observed gap p, the same
+motion bound on the two B paths gives g ≤ (p+2ε)(c+u)/(c−v).
+Taking medians preserves this inequality. Thus whenever a > 2ε,
+
+    τ/P* ≥ (a−2ε)/(P+2ε) × (c₀−u)(c₀−v)/[(c₀+v)(c₀+u)].
+
+Take a from the phone giving the larger lower bound. P may come from
+a different phone provided the same B pulses are tracked. On the
+towed array require both baselines to agree on which cluster gives
+the larger delay, then use the smaller of the two maxima. On two
+buoys use the larger of their two values. The period comes from the
+original forecast clock. A bound exceeding 0.50 contradicts an
+*early* cue at B even if the primary receiver saw a < P/2.
+A bound over 0.75 puts the cue past the proposed window at B.
+Neither requires B to have waited or to be responding. The result
+depends on correct emission and propagation assignments. It makes
+no assertion about sensory processing or which sound B attended to.
