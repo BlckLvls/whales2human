@@ -1408,3 +1408,57 @@ then use the same adverse motion and excess as before. Report the
 bound even if nothing can be excluded. No reinterpretation of a
 failure as an alternate confirmation. This ends the single-packet
 search, with no changes to the forecasting rule or the masked cohort.
+
+### Can the sign be checked with no bearing angle at all?
+
+A different constraint is possible on the **same** masked list,
+without changing a forecast, requesting another station or looking
+at B5. We know that some apparent reversals and phase changes occur
+in the retrospective results. The B prefix run has finished (the
+last line printed zero flags for its single-candidate shifted
+challenge), C is in progress. These data have all been studied.
+This is a post hoc check of the physical interpretation. There is
+no independent test of a new predictor here.
+
+Use only the file, group and eight primary ticks from each of the
+527 and 693 active histories. Ignore their angle and phase results
+and every earlier score. At the companion seek **A1–3 and B1–3**
+separately with the same prefix detector, separate past travel
+bands, whole blocks through cutoff, and the same three past shifts.
+Require the full band for each, and strong support on both. Record
+the broad alternatives even if they share marks. Use no A4 or B4
+measurement on the companion. Retain even shared or directionally
+incompatible assignments in worst cases. Repeat with a fixed one
+second search each way independent of the track, reporting loss of
+coverage. This exceeds the largest model band (the largest nominal
+10 m bin is 131). Strong paths in a narrower search can be
+unresolved in this search. Preserve those failures.
+
+For any such pair, compare the **local** time from an earlier B
+pulse i to an earlier A pulse j at the companion. Propagate toward
+the known primary A4 and B4 using lower and upper bounds on the
+respective emission gaps. Allow both emitting animals speed up
+to 15 m/s. Keep all other physical allowances. Use a triangle
+through the companion at its two earlier receptions, the earlier
+source positions and the candidate recipient at cue reception.
+This avoids projecting either estimated incoming direction or
+assuming the companion received the latest pulses by cutoff.
+Subtract up to 50 m of differential excess in the earlier
+comparison and allow 50 m independently for each history gap.
+Also check direct paths as before. No inter-station time difference
+enters the phase inequality. Alignment still matters to eligibility.
+
+For each pair of routes take the maximum lower bound over the nine
+earlier pairs. Keep the minimum over the Cartesian product of all
+broad routes. Separately drop one arbitrary match per route on each
+side and take the worst result. Finally allow just one correct match
+from the whole set of individual candidates in each train, without
+requiring that they form a path. Always require dual strong support
+for admission. Compare with half on early primary cues and three
+quarters on all, as before. Count common-support displaced checks,
+overlap with the angle method, reuse of primary marks and date
+concentration. If neither threshold is forced under 50 m, report
+the resulting lack of evidence without relaxing cutoffs. Verify
+the mathematical claims independently on known moving geometries.
+A lower bound that survives these checks would still require the
+primary and companion assignments and the stated propagation model.
