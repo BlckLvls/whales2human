@@ -766,3 +766,57 @@ change the order, as well as adjacent-pulse substitutions. Report
 clustered repetitions and unresolved events. Another analyst received
 all 424 shuffled references without companion matches or lag signs,
 for a separate timing check using their own rules.
+
+### One triangle, many possible paths
+
+The [station challenge](midpoint/witness.py) at 4d20bc1 links both
+histories and the first return on one more station in **1/31** cases.
+At Rec-A, 7 cue and 7 target matches in 29 available, one joint.
+At Rec-D, 4 cues, 3 targets and no joint matches in 31. Neither
+additional station had a joint match in development. Seven of nine
+reversals have a nonnegative alternative on direction-free tight
+peaks. **All nine** do under the wider search. The surviving tight
+cases have Rec-B anchor ticks 8053015 at 6300 s and 4558720 at 13500 s
+on 11 January. These include the largest reversal observed.
+
+A second Codex analyst independently locked a [different test](midpoint/blind-plan.md)
+(SHA-256 fa71bc0a27aee9ab1d82fd1d138145886b160f25519fea75f43ad2cb9e8f9e49)
+on shuffled primary histories and travel limits, without the other
+station's assignments. 183/421 in-bounds cases have strong A4 and B5
+tracks vs 1/2,343 displaced. **None** resolved all rivals at 1 ms.
+Three of my nine had strong tracks with only negative lags even after
+including that method's broader routes. Two others admitted both signs,
+four had only weaker joint support. These are the same pressures.
+
+Focus on the only three-station assignment (shuffled row 78, anchor
+8053015). Its local B return minus A cue is +105.43 ms on Rec-B,
+−584.86 ms on Rec-C, −71.14 ms on Rec-A. The independent analysis
+permits −603.02 to −564.90 ms on Rec-C. Rec-D already failed the
+original search. None passed all primary waveform criteria. This is
+a selected, **exploratory** challenge. Reconstruct the trajectory
+constraints on all nine pulses, no changes to any score.
+
+- Derive necessary margins for this order reversal with moving
+  receivers, 3 ms pick errors, and a possible flat-surface reflection
+  at depths up to 25 m. Show the cue detour needed for waiting and
+  minimum separation of the two emission positions. Stress larger
+  errors. Test on synthetic examples and require no coordinates
+  for the inequality.
+- Check independent spatial consistency of the two arriving directions
+  at each station against three-station travel times. Use uniform
+  1470 m/s and 1440, 1510 sensitivities. Construct free-range
+  three-dimensional solutions below the surface without exporting
+  any positions. Report sensitivity to direction estimates and possible
+  slant edges. Compare predicted delays to Rec-D peaks **after**
+  locking the possible delays. Use the blind reconstruction's tests
+  and clock displacements on these other stations, without tuning
+  its cutoffs. A compatible solution is not a measured location.
+  If the three stations disagree or ambiguities survive, keep them.
+- Check for one-beat mistakes using continuity outside the original
+  packets. Compare both signs under the more permissive peak search.
+  Established paths are necessary for an empirical exclusion.
+  The bottom instruments were 4.5–12.8 km from Rec-B for the two
+  January dates, so use the nearer remaining buoys first.
+
+The blind method, its rerun and these tests are diagnostics of links,
+never additional independent observations or a substitute acceptance rule.
