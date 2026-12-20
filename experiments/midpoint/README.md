@@ -11,6 +11,7 @@ same primary records can support opposite chronologies.
 | Question | Where to look |
 | --- | --- |
 | Could another strength of adjustment win? | [Error bounds, missing returns and wrong matches](limits.md) |
+| Could the simulation seed explain the failure? | [All day resamples and bounds for all file rotations](#verify-the-uncertainty-without-a-random-seed) |
 | Which packets qualified and how were they scored? | [Forecast and counts](#forecast-and-counts) |
 | Did we measure the right species or calibrate the array? | [Measurement checks and negative controls](audits.md) |
 | What if the same pulses arrived in the other order? | [Independent search, alternative assignments and the fourth station](opposite-order.md) |
@@ -496,3 +497,62 @@ limit, rotation tail ≤.05 and superiority to pace and projected A.
 **No test met the requirements.** The result retires this rule
 as a forecast on these views. No claim of independent validation
 or of absence of communication follows.
+
+### Verify the uncertainty without a random seed
+
+This [numerical audit](../sonar-midpoint-plan.md#numerical-verification-without-simulation-noise)
+was specified after the simulations. It keeps the same observations,
+scores, signs, day weights and within-file rotations. The first
+command uses only Python 3.11 or later and two derived tables.
+The optional second one checks all 1,449 scored residuals and
+rebuilds the rotation table from the full offline analysis.
+Append `--emit` to that command to print the table instead.
+
+```sh
+python3 -I -S experiments/midpoint/finite.py
+python3 -I -S experiments/midpoint/finite.py "$D/out"
+```
+
+For n scored day groups, count all nⁿ ordered bootstrap draws.
+If group j occurs kⱼ times, that multiset contributes n! / ∏ kⱼ!
+draws. Use the smallest mean gain whose cumulative fraction
+reaches 1/40 and then 39/40. Use exact rational day means from
+[scores.csv](scores.csv). Sign flips agree with the table above.
+
+| Set | Ordered draws | Exact distribution, 95% endpoints in ms | Rotation combinations | Fraction at least as good |
+| --- | ---: | ---: | ---: | ---: |
+| H | One date | — | 120 | 58/120 |
+| B | 46,656 | [−5.178383, −0.094438] | 23,806,493,019,429,120 | [0.350883, 0.352010] |
+| C | 387,420,489 | [−2.294005, +3.246209] | 14,567,332,629,638,283,264 | [0.644904, 0.645474] |
+| X | 16,777,216 | [−2.708955, +2.139908] | 112,266,008,709,120,000 | [0.714800, 0.715361] |
+
+For each file, compute its contribution to the change in mean
+gain when rotating the cue phase by k positions. A cue with
+adjustment d and period P contributes an adjustment of d P′ / P
+when assigned to a row of period P′. Scale each gain change by
+the reciprocal of the number of scores on that day and of the
+number of scored days. [finite.py](finite.py) uses exact fractions
+then rounds each weighted file change **down** to a multiple of
+0.0001 ms. [rotation-floors.txt](rotation-floors.txt) stores these
+integer bin indices in shift order, one file per line, sorted by
+set in table order, date and filename. The first entry is always
+zero. No waveforms or recording clocks are needed for the count.
+
+Add the file histograms by convolution, retaining multiplicities.
+For a total bin index S and m files with multiple shifts, the
+unrounded change in bins is at least S and less than S + m
+when m > 0. Counting S ≥ 0 gives a lower bound on the number of
+ties or improvements. Counting S ≥ −m gives an upper bound, even
+with the original 10⁻¹⁰ ms tie allowance. Singleton files add
+exactly zero. Divide by the product of the numbers of shifts,
+including the identity. Fraction endpoints in the table are
+rounded outward.
+
+The bounds are for the full rotation distribution under fixed
+assignments. A finite Monte Carlo estimate can fall outside
+them. Neither the day criterion nor the rotation decision changes.
+One check enumerated small products directly. Another recovered
+all 55 file rows using common integer denominators, added the
+histograms by a separate array calculation and recovered the
+original random tails at seed 481. The bounds cannot correct
+for bad assignments or dependence between days.

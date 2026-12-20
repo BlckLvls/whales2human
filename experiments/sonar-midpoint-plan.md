@@ -1742,3 +1742,14 @@ products and the original simulations, which remain the primary
 numbers. Report any disagreement over the thresholds and preserve
 the original score in all cases. These are checks of arithmetic
 on fixed data. The number of biological encounters cannot increase.
+
+[Finite counts](midpoint/README.md#verify-the-uncertainty-without-a-random-seed)
+after 33841a3 give no change of decision. The exact day bootstrap
+for B ends at −0.094438 ms. C and X span zero. Exact sign tails
+agree with the simulations report. The full rotation tails are
+58/120 on H, at least .350883 on B, .644904 on C and .714800
+on X. The Monte Carlo results need not lie inside the numerical
+bounds on the full distributions. The 60 small day enumerations
+and 60 small shift products passed. A separate integer calculation
+of every row and array-based accumulation of the weights agreed.
+This settles the random-draw question for the specified control.

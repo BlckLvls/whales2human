@@ -56,6 +56,13 @@ supplied 327 of 424 returns on buoy B. Treat the complementary views
 and extra windows separately. They share days and can share the same
 animals. No comparison reached the planned five well-populated days.
 
+Could random draws in the control have decided the result?
+We [counted all possible shifts](../../experiments/midpoint/README.md#verify-the-uncertainty-without-a-random-seed)
+of the cue phases within recordings, bounding the effect of
+rounding. Even the most favorable comparison has more than 35%
+of shifts matching or beating the actual pairing. We required
+at most 5%. The control tests these assigned tracks only.
+
 A different approach in [Dominica](../../SOURCES.md#s120-dominica-pulse-intervals)
 used pulse spacing *inside* each click as a possible source marker.
 Among 52,822 systematically collected rows we found two qualifying

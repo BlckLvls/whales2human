@@ -50,6 +50,14 @@ time leaves −1.496 or −2.932 ms. An independent extraction checked
 all held-out picks and statuses. Complete enumeration of the 4 × 10
 × 3 cyclic rotations gave 58/120 at least as good.
 
+The later [#205 proposal](https://github.com/DenisSergeevitch/whales2human/pull/205)
+tests projected near-overlap. Ten of its eleven listed test
+detections occur in our schedule. Grouping `test-array-flow.csv`
+on [those detection IDs](../sonar-midpoint-plan.md#related-samples-at-the-final-audit)
+gives 18 files with 29 stable endpoints and zero qualifying
+cues under our rule. Matching detection IDs does not guarantee
+the very same minutes. Our 17 scores are all outside those IDs.
+
 ## Within-click spacing
 
 In [S120](../../SOURCES.md#s120-dominica-pulse-intervals) distinguish

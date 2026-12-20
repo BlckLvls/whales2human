@@ -116,8 +116,9 @@ July 16 03:50 through 03:52 UTC matches three #55 hashes (53).
 [143 scheduled minutes](experiments/midpoint/schedule.csv) with
 [development](experiments/midpoint/dev.sha256) and [test](experiments/midpoint/test.sha256)
 digests, six-channel pressure at 500 kHz, and the survey geometry
-and detection labels. Derived peak delays, counts, forecast residuals
-and physical checks are ours. Earlier analyses include [F01](theories/failed/rapid-invitation.md)
+and detection labels. Derived peak delays, counts, forecast residuals,
+[rotation gains](experiments/midpoint/rotation-floors.txt) and
+physical checks are ours. Earlier analyses include [F01](theories/failed/rapid-invitation.md)
 and [#55](https://github.com/DenisSergeevitch/whales2human/pull/55).
 Two FLACs [overlap #74 by digest](experiments/sonar-midpoint-plan.md#further-related-work-and-exact-overlap).
 No audio or survey workbook included.
@@ -152,7 +153,8 @@ including the relative track digest and per-emission hashes.
 Channel and bottom-hydrophone metadata were also inspected to assess
 recorder availability and separation. No bottom recordings used in
 this comparison. Timing, geometry calculations, summaries and error
-tables are new. The [derived earlier matches](experiments/midpoint/earlier-ticks.json)
+tables are new, including [per-file changes in gain](experiments/midpoint/rotation-floors.txt)
+under cyclic shifts of cue phase. The [derived earlier matches](experiments/midpoint/earlier-ticks.json)
 and [substitution checks](experiments/midpoint/slip.py) use three
 January 11, 2024 slices (6300 and 9900 seconds on Rec-B and
 6300 seconds on Rec-C, with the opposite station for alignment).
