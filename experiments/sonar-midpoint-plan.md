@@ -1518,3 +1518,30 @@ rows. Preserve full outcomes including zero. Do not change the
 forecast, condition it on this inequality or claim independent
 evidence. Check positive margins by direct substitution or check
 the closest misses if none. Finish this family with this test.
+
+### Assignment warning inside the return check
+
+An explicit caveat above has turned into a concrete problem.
+For B, the earlier comparison gave only one positive 50 m return
+margin among 148 tests. At case 98 the strongest A and B solutions
+reuse a companion peak. Refined ticks 9820025 and 9820047 came
+from the same raw peak at 9820046. The independent checker also
+reports a possible cycle slip for case 383. These observations
+challenge the input assignments even if the bound is conservative.
+C has reached the last slice. Its results have not been read.
+
+Audit the **existing** strong pairs, real and shifted, on the
+same prefixes. No revision of the eligibility rule, broad bounds
+or shifts. Count whether any combination of strong routes can
+use different raw companion peaks and whether any also passes the
+existing [blind assignment](midpoint/blind-plan.md) separation
+checks. For this diagnostic require all cross-train ticks more
+than 100 samples apart, and fitted side-delay difference at least
+six samples on both receivers, evaluated at the midpoint of the
+two third marks on the respective receiver as in the earlier
+two-train comparison. Record if both routes are also individually
+unique up to 100 ticks. Keep the least favorable **original** bounds
+in every count. Count every loss of an extreme, and keep ambiguity
+if later arrival links or isolated candidates disagree. This
+checks whether the required inputs even look plausible. It cannot
+turn these post hoc examples into assigned speakers or responses.
