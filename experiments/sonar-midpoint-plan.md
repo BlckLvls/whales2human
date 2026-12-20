@@ -239,3 +239,36 @@ can place exact ties just outside inclusive limits. Before test use
 1e-9 ms tolerance on IPI comparisons and 1e-10 s on time comparisons
 (including the 15 ms echo gate). Neither is remotely a sample. Preserve
 literal arithmetic as a sensitivity. No change to the predictive rule.
+
+### Development boundary replay and an additional physical check
+
+At 341d649 the six array case tables together were byte-identical to
+the earlier run. Systematic IPI histories increased from 173 to 198
+and first-click histories from 54 to 58, with zero pairs in either
+version. All three samples keep their earlier interpretation.
+
+A forecast at a remote recorder has a geometry problem. After seeing
+development errors, before measuring cross-array lag changes, add this
+exploratory check following [W03](../discoveries/paired-starts.md),
+[#57](https://github.com/DenisSergeevitch/whales2human/pull/57) and
+[#68](https://github.com/DenisSergeevitch/whales2human/pull/68).
+Even two **positive** lags from A's cue to B's next click impose a
+necessary distance limit if B waited for A. For stationary receivers
+P,Q a distance D apart with direct sound at speed c and lags 0 ≤ x < y
+in seconds, test the ceiling D² / (2c(√y − √x)²) for B's distance to P.
+Give a proof and challenge it on artificial geometry. This cannot locate
+B or demonstrate a response.
+
+Use scored cases with the blind sensor supporting B, A and the target.
+Recheck timing at the full 500 kHz on two baselines (4 to 1, 6 to 3).
+Require distinct correlation peaks at least .50 with a .06 margin
+outside 64 µs, and consistency with the prior short slope within 35 µs/m.
+Require the two baselines to agree on which cluster has the smaller
+lag. Take the weaker limit translated to phone 4. For a sensitivity
+budget assume straight paths at a common speed ≥1,400 m/s, array motion
+≤10 m/s, simultaneous separation at most the nominal difference plus
+1 m, and timestamp errors up to 0.25, 1 or 3 ms **per arrival**. Show
+unbounded cases, counts below 500 m and 1 km and the smallest upper
+bound. These are conditional scenarios, not measured error limits.
+Do not use a sighting's group distance as a whale's actual position.
+Keep every forecast and the original development loss.
