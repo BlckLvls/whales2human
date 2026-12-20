@@ -72,12 +72,12 @@ class Case:
                 a.end.feature, b.end.feature, self.density, self.projected/p]
 
 
-def histories(rec, gates, counts):
+def histories(rec, gates, counts, eps):
     """Assign by sound first. Never skip an inconvenient gap to find a regular train."""
     out = []
     times = [m.time for m in rec.marks]
     for i, anchor in enumerate(rec.marks):
-        start = bisect_left(times, anchor.time-4.1)
+        start = bisect_left(times, anchor.time-4.1-eps)
         recent = [m for m in rec.marks[start:i+1] if abs(m.feature-anchor.feature) <= gates.outer]
         four = recent[-4:]
         if len(four) < 4:
@@ -92,29 +92,29 @@ def histories(rec, gates, counts):
         counts["double"] += 1
         gaps = tuple(b.time-a.time for a, b in zip(four, four[1:]))
         p = median(gaps)
-        if .35 <= p <= 1.2 and all(abs(gap-p) <= .12*p for gap in gaps):
+        if .35-eps <= p <= 1.2+eps and all(abs(gap-p) <= .12*p+eps for gap in gaps):
             out.append(History(i, tuple(four), gaps, p, sum(other)/len(other)))
     counts["stable"] = len(out)
     return out
 
 
-def repeated(a, b):
+def repeated(a, b, eps):
     # Range is invariant to shifting a whole stream. Include one-cycle slips.
     for x, y in ((a, b), (a[1:], b), (a, b[1:])):
         lags = [u.time-v.time for u, v in zip(x, y)]
-        if max(lags)-min(lags) <= .015:
+        if max(lags)-min(lags) <= .015+eps:
             return True
     return False
 
 
-def eligible(rec, tracks, gates, counts, offset=0.):
+def eligible(rec, tracks, gates, counts, offset, eps):
     """Shift complete A histories before testing phase for the decoy control."""
     times = [h.end.time for h in tracks]
     pulse_times = [m.time for m in rec.marks]
     for b in tracks:
         t, p = b.end.time, b.period
-        lo = bisect_left(times, t+.25*p-offset)
-        hi = bisect_right(times, t+.75*p-offset)
+        lo = bisect_left(times, t+.25*p-offset-eps)
+        hi = bisect_right(times, t+.75*p-offset+eps)
         cues = []
         for a in tracks[lo:hi]:
             if a.marks[0].time + offset < 0:
@@ -123,7 +123,7 @@ def eligible(rec, tracks, gates, counts, offset=0.):
             far = a.second - b.second
             if abs(d) < gates.separation or abs(far) < gates.second or d*far <= 0:
                 continue
-            if repeated(a.marks, b.marks):
+            if repeated(a.marks, b.marks, eps):
                 counts["fixed_lag_pairs"] += 1
                 continue
             cues.append(a)
@@ -134,40 +134,43 @@ def eligible(rec, tracks, gates, counts, offset=0.):
         yield Case(rec, b, cues[0], offset, density)
 
 
-def follow(case, gates):
+def follow(case, gates, eps):
     """Follow the wider cone once. A weak first mark blocks every later one."""
     b = case.b.end
     limit = b.time + 1.5*case.b.period
     for j in range(case.b.index+1, len(case.rec.marks)):
         nxt = case.rec.marks[j]
-        if nxt.time > limit:
+        if nxt.time > limit+eps:
             break
         dx = abs(nxt.feature-b.feature)
         if dx > gates.outer:
             continue
         case.target = nxt
-        if nxt.time <= case.issue - .050:
+        if nxt.time <= case.issue - .050+eps:
             return "before_cut"
-        if nxt.time <= case.issue:
+        if nxt.time <= case.issue+eps:
             return "in_buffer"
         if dx > gates.inner:
             return "rival"
         if nxt.corroboration is None:
             return "local_only"
         return "scored"
-    return "edge" if case.rec.end < limit else "missing"
+    return "edge" if case.rec.end < limit-eps else "missing"
 
 
-def evaluate(rec, offsets=(0.,)):
+def evaluate(rec, offsets=(0.,), literal=False):
+    eps = 0. if literal else 1e-10
     gates = ARRAY if rec.source == "array" else IPI
+    if not literal and gates == IPI:
+        gates = Gates(.12+1e-9, .18+1e-9, .20+1e-9, .55-1e-9, .35-1e-9)
     counts = Counter(rec.counts)
-    tracks = histories(rec, gates, counts)
+    tracks = histories(rec, gates, counts, eps)
     for offset in offsets:
         stats = counts.copy()
-        cases = list(eligible(rec, tracks, gates, stats, offset))
+        cases = list(eligible(rec, tracks, gates, stats, offset, eps))
         targets = defaultdict(list)
         for c in cases:
-            c.status = follow(c, gates)
+            c.status = follow(c, gates, eps)
             if c.status in ("scored", "local_only"):
                 targets[c.target.locator].append(c)
         for uses in targets.values():

@@ -157,7 +157,7 @@ def array_recording(folder, row, intervals, sha, reverse=False, stop=None):
     return Recording(name, row["day"], row["encounter"], "array", len(x[0])/RATE - .038, marks, counts)
 
 
-def workbook(path, split):
+def workbook(path, split, ipi_tol=1e-9):
     """Use only this year's times and features. Check name conflicts across metadata."""
     import openpyxl
 
@@ -187,7 +187,7 @@ def workbook(path, split):
             for n, t, phase, cep, auto in rows:
                 if not 1.5 <= phase <= 4.5:
                     continue
-                others = [x for x in (cep, auto) if isinstance(x, (int, float)) and abs(x-phase) <= .12]
+                others = [x for x in (cep, auto) if isinstance(x, (int, float)) and abs(x-phase) <= .12+ipi_tol]
                 alt = min(others, key=lambda x: abs(x-phase)) if others else None
                 marks.append(Mark(t, phase, alt, n))
         counts.update(local=len(marks), supported=sum(m.corroboration is not None for m in marks))

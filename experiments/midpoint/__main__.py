@@ -69,13 +69,13 @@ def write(path, rows):
             writer.writerows(rows)
 
 
-def run(records, name, out, model=None, train=False):
+def run(records, name, out, model=None, train=False, literal=False):
     print("\n", name, flush=True)
     flow = []
     days = defaultdict(Counter)
     data = defaultdict(list)
     for rec in records:
-        for shift, cases, counts in predict.evaluate(rec, SHIFTS):
+        for shift, cases, counts in predict.evaluate(rec, SHIFTS, literal):
             data[shift].extend(cases)
             if not shift:
                 days[rec.day].update(counts)
@@ -103,6 +103,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("inputs", type=Path)
     p.add_argument("--test", action="store_true", help="include the fixed transfer set")
+    p.add_argument("--literal", action="store_true", help="replay literal binary comparisons")
     p.add_argument("--out", type=Path, help="write detailed decisions outside the repository")
     p.add_argument("--source", choices=("both", "array", "ipi"), default="both")
     p.add_argument("--reverse", action="store_true", help="use the opposite hydrophone cluster")
@@ -115,12 +116,12 @@ def main():
         if args.source != "ipi":
             tag = "reverse" if args.reverse else "array"
             stream = arrays(args.inputs, split, args.reverse, args.audit)
-            models[tag] = run(stream, split+"-"+tag, args.out, models.get(tag), split == "dev")
+            models[tag] = run(stream, split+"-"+tag, args.out, models.get(tag), split == "dev", args.literal)
         if args.source != "array":
-            records = list(signals.workbook(args.inputs / "IPI_dataset.xlsx", split))
+            records = list(signals.workbook(args.inputs / "IPI_dataset.xlsx", split, 0 if args.literal else 1e-9))
             for kind in ("ipi", "first"):
                 batch = (r for r in records if r.source == kind)
-                models[kind] = run(batch, split+"-"+kind, args.out, models.get(kind), split == "dev")
+                models[kind] = run(batch, split+"-"+kind, args.out, models.get(kind), split == "dev", args.literal)
 
 
 if __name__ == "__main__":
