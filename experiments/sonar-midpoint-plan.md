@@ -939,3 +939,29 @@ the original sign and using only interior windows for comparisons
 with the six shifts of the blind check. The candidate list can omit
 a true arrival. Thus even a gap in maximum coverage would only be a
 conditional constraint. Brute-force small assignments independently.
+
+### Require one time per arrival and no reuse
+
+At 3d1341d, on row 78 the optimal nonlinear negative/nonnegative
+exterior counts were 48/45, 48/46 and 48/48 for ε=0.25, 1, 3 ms.
+At 3 ms all nine reversals now admit full coverage in both orders
+under the **relaxed** test. It permits a different pick error when
+the same pulse is an end versus a start and allows sharing a peak
+between roles. The 3 ms shifts admit complete matches 32/169 times
+on 31 targets, so a timing-only fit need not identify the signals.
+
+Check these relaxations on every reversal. Solve for a complete
+chain for each sign with all exterior pulses, a single time within
+each pick interval at each station and no shared peaks. Preserve
+the same ratio q and travel limit with continuous times in seconds.
+For every adjacent pair require increasing times with companion
+gap in [primary gap / q, primary gap × q]. Allow nonnegative order
+including ties at the true time, require at least one 10 µs tick
+for reversal. Save discrete assignments and actual feasible times
+for inspection, recheck every constraint independently. Re-run
+with each core packet fixed to the original companion marks for
+comparison. Keep 0.25, 1 and 3 ms and report solver failures. These
+conditions are necessary for direct paths given the speed limits
+(up to tick resolution). They omit the angular, waveform, acceleration
+and three-dimensional consistency tests. A feasible assignment need
+not come from any physically realizable trajectory.
