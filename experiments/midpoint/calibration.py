@@ -58,7 +58,7 @@ def run(folder):
                 n, length = measure(x, int(row["expected"]), method)
                 print(f" {method} {n}/8", "NA" if length is None else f"{length:.5f} m", end="")
                 if length is not None:
-                    values.setdefault((row["station"], method), []).append(length)
+                    values.setdefault((row["recording"], row["station"], method), []).append(length)
             print()
     for k, v in sorted(values.items()):
         print(*k, len(v), "usable, medians at 1440, 1470, 1510 m/s",
