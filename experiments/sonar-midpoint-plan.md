@@ -1210,3 +1210,17 @@ joint B4/B5 support, overlap of the flags and repeated pulses. These are
 controls for a conditional exclusion, never filters for choosing a new
 forecast. Keep the schedule and unqualified losses, no further selection
 or expansion of the evidence.
+
+### Verify forecast inputs under full truncation
+
+The day-level prefix checks and 73 complete two-station prefix
+reconstructions already passed. For a stronger check of the original
+measurements, rerun every primary pressure extraction in development
+and transfer through issue time for every single-cue case, even the
+processing misses and the cases already back by the cutoff. Omit
+only files ending before issue. Compare every mark available through
+cutoff, both selected histories and every input feature exactly.
+Also check early returns and the untrained forecast calculations.
+At cutoff one cannot yet know the processing misses. No target,
+score, threshold or selection change. This is an implementation
+check on the existing samples, entirely after scoring.
