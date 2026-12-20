@@ -126,14 +126,14 @@ def scenes(H, N=100000):
     D = 10 * np.floor(nrm(separation + pe) / 10) - 2 * U * (pre - coarse)
     li = lowerV(D, other - pre)
     assert np.min(actual[:, :3] + detour[:, :3] / 2 - li) > -1e-8
-    I = measured[:, 3] + 0.75 * np.median(np.diff(measured[:, :4], axis=1), axis=1) + 0.050
+    issue = measured[:, 3] + 0.75 * np.median(np.diff(measured[:, :4], axis=1), axis=1) + 0.050
     t5 = measured[:, 4]
-    fixed = deadline(I[:, None], pre, li, H).max(axis=1)
+    fixed = deadline(issue[:, None], pre, li, H).max(axis=1)
     via_b4 = prior.transport(li, measured[:, 3:4] - pre, H)
-    check = I + implementation.deadline(via_b4.max(axis=1), I - measured[:, 3])
+    check = issue + implementation.deadline(via_b4.max(axis=1), issue - measured[:, 3])
     assert np.max(abs(check - fixed)) < 1e-10
     lead = (fixed - t5) * ratio
-    truth = I - emits[:, 4]
+    truth = issue - emits[:, 4]
     assert np.min(truth - lead) > -1e-8
     assert np.all(t5[truth <= 0] >= fixed[truth <= 0] - 1e-8)
     assert np.all(truth[lead > 0] > 0)

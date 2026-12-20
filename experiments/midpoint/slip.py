@@ -74,7 +74,7 @@ def witness(label):
     # Pick the midpoint of the three-observation delay range.
     difference = []
     for t, z in zip(p, q):
-        raw = [(l - k) * C / FS for k, l in zip(t, z)]
+        raw = [(end - start) * C / FS for start, end in zip(t, z)]
         difference.append((max(raw) + min(raw)) / 2)
     x, y = difference
     assert abs(x) < D and abs(y) < D
