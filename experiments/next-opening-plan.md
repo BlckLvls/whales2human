@@ -138,3 +138,11 @@ within 2 ms of a competing row, and check the additional effect of
 requiring valid pre-cue motion coverage. Refit the same acoustic models.
 This is a sensitivity analysis of source quality. Keep all original
 scores, even if these estimates change direction.
+
+The [development audit](https://github.com/BlckLvls/whales2human/commit/74791e612c9de63d0c9a53011f58bd95fb69f88f)
+left 76 cases (3/19 following, 0.080057 → 0.080170) and 73 with
+pre-release sensor coverage (3/19, 0.078333 → 0.078394). Slopes
+became positive but the score still failed. For compatibility with
+[PR #2](https://github.com/DenisSergeevitch/whales2human/pull/2),
+the final replay uses directory S14 for the identical Assayag file.
+Use S13 for that file only if checking the earlier commits.

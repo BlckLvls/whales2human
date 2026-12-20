@@ -28,8 +28,7 @@ def hashes(manifest):
     return {name: digest for digest, name in entries}
 
 
-ADDITIONS = hashes("next-opening.sha256")
-HASHES = hashes("inputs.sha256") | ADDITIONS
+HASHES = hashes("inputs.sha256") | hashes("next-opening.sha256")
 
 
 def checked(root, name):
@@ -63,7 +62,7 @@ class Call:
 def annotations(root, tags):
     """Include other views only for the disputed-credit audit."""
     days = {tag[:5] for tag in tags}
-    path = checked(root, "S13/dswp-2014-2016-retagged-maor-2025.csv")
+    path = checked(root, "S14/dswp-2014-2016-retagged-maor-2025.csv")
     with path.open(encoding="utf-8-sig", newline="") as handle:
         for row, r in enumerate(csv.DictReader(handle), 2):
             if r["Tag"][:5] not in days:
@@ -71,7 +70,7 @@ def annotations(root, tags):
             focal = r["Focal"] == "1.0"
             if (r["Focal"] not in ("0.0", "1.0") or focal != (r["Whale"] == "1")
                     or not r["REC"].startswith(r["Tag"])):
-                raise ValueError(f"Check attribution at S13 row {row}")
+                raise ValueError(f"Check attribution at S14 row {row}")
             n = int(r["nClicks"])
             gaps = [float(r[f"ICI{i}"]) for i in range(1, min(n, 41))]
             times = tuple(round((float(r["TsTo"]) + t) * SEC)
@@ -81,10 +80,10 @@ def annotations(root, tags):
             yield Call(r["REC"], row, focal, times, bad)
     if "sw140b" in tags:
         import xlrd
-        for name in sorted(ADDITIONS):
-            if not name.endswith(".flac"):
-                continue
-            path = checked(root, name.replace(".flac", ".xls"))
+        parts = {"sw140b": (7, 8, 11, 12, 13, 14, 25, 28, 30, 31, 33, 36, 38),
+                 "sw143a": (1, 2, 3, 4, 5, 6, 7, 9)}
+        for name in sorted(f"S04/{tag}_Coda_{n}.xls" for tag in parts for n in parts[tag]):
+            path = checked(root, name)
             sheet = xlrd.open_workbook(str(path)).sheet_by_index(0)
             if all(x == "" for x in sheet.col_values(1)[1:]):
                 print("unassigned", path.stem, sheet.nrows-1)
@@ -145,6 +144,24 @@ def issue(a, group):
                 len(own), len(history)-len(own), mean(b),
                 mean(other) if other else 0, other[-1] if other else 0)
     return own, features
+
+
+def check_prefix(a, group, result):
+    """Erase later clicks and full-call quality flags before repeating the decision."""
+    deadline = a.start + 500*MS
+    prefix = [Call(c.rec, c.row, c.focal, tuple(t for t in c.times if t <= deadline))
+              for c in group if c.start <= deadline]
+    cue = next(c for c in prefix if c.row == a.row)
+    masked = issue(cue, prefix)
+
+    def signature(decision, source):
+        if isinstance(decision, str):
+            return decision
+        own, features = decision
+        return [c.row for c in own], features, source.long
+
+    if signature(masked, cue) != signature(result, a):
+        raise ValueError(f"Future-dependent forecast at {a.rec} row {a.row}")
 
 
 @dataclass(frozen=True)
@@ -209,7 +226,7 @@ def movement(root, tag, day):
     return before
 
 
-def collect(root, tags, details, acoustic_only=False):
+def collect(root, tags, details, acoustic_only=False, checks=False):
     calls = list(annotations(root, tags))
     flagged = disputed(calls)
     groups = defaultdict(list)
@@ -231,6 +248,8 @@ def collect(root, tags, details, acoustic_only=False):
                 counts["cues"] += 1
                 decision = a.start + 500*MS
                 result = issue(a, group)
+                if checks:
+                    check_prefix(a, group, result)
                 if isinstance(result, str):
                     counts[result] += 1
                     continue
@@ -318,6 +337,14 @@ def report(train, test=None, motion=False, details=False, checks=False):
         return
     x, y, days = inputs(train + test if holdout else train, motion)
     pred, scores, slopes = evaluate(x, y, days, holdout)
+    if len({(r.response.rec, r.response.row) for r in rows}) != len(rows):
+        raise ValueError("Repeated return")
+    # Inverting one evaluation day's outcomes must leave its forecasts unchanged.
+    for d in scores:
+        alternate = evaluate(x, np.where(days == d, 1-y, y), days, holdout)[0]
+        on_day = days[-len(rows):] == d
+        if not np.array_equal(pred[on_day], alternate[on_day]):
+            raise ValueError(f"Forecast depends on outcomes from {d}")
     for day in [*sorted(scores), "pooled counts, equal-date scores"]:
         group = [r for r in rows if r.day == day] if day in scores else rows
         short = [r.response.long for r in group if not r.cue.long]
@@ -399,16 +426,17 @@ def contrast(root, rows):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path, help="external directory with S13, S06 and optionally S04")
+    parser.add_argument("root", type=Path, help="external directory with S14, S06 and optionally S04")
     parser.add_argument("--transfer", action="store_true")
     parser.add_argument("--details", action="store_true")
     parser.add_argument("--checks", action="store_true", help="challenge overlap and source decisions")
     parser.add_argument("--acoustic-only", action="store_true", help="skip S06 motion measurements")
     args = parser.parse_args()
-    dev, extra = collect(args.root, DEV, args.details and not args.transfer, args.acoustic_only)
+    dev, extra = collect(args.root, DEV, args.details and not args.transfer,
+                         args.acoustic_only, args.checks)
     test, more = (None, [])
     if args.transfer:
-        test, more = collect(args.root, TEST, args.details, args.acoustic_only)
+        test, more = collect(args.root, TEST, args.details, args.acoustic_only, args.checks)
     report(dev, test, details=args.details)
     if not args.acoustic_only:
         with_motion = [r for r in dev if r.motion]
