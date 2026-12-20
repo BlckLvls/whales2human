@@ -1753,3 +1753,26 @@ bounds on the full distributions. The 60 small day enumerations
 and 60 small shift products passed. A separate integer calculation
 of every row and array-based accumulation of the weights agreed.
 This settles the random-draw question for the specified control.
+
+### Verify the recorder horizon on the stored forecasts
+
+This final audit of the score tables is prompted by the shortest
+allowed period. At P = 350 ms, L can be as short as 0.88P = 308 ms
+while issue is 312.5 ms. Thus eligibility alone does not guarantee
+that every comparator predicts a future recorder arrival. We have
+seen the scores, the earlier issue-clock diagnostics and the strong
+B matches in the emission check. This is a correctness check on the
+same rows. No new data, outcome label, coefficient or comparison.
+
+For H, B, C and X read P, a and L from integer locators. Reconstruct
+all ten fixed times and check them against the CSV. Include any
+available context predictions separately as stored. Report minima of
+the lead past issue and slack to the search horizon, counts at or
+before issue or beyond the horizon on scored rows, on all issued
+rows and when keeping the short processing buffer misses. Omit
+only the five recordings ending before issue and cases already
+back by cutoff from the broadest group. Check the actual scored
+arrival against both times. Do not move, discard or replace
+any prediction or score. If any predictor lies outside the target
+window, its error can still be calculated but it cannot identify
+an admissible return there. Show such cases and qualify the verdict.
