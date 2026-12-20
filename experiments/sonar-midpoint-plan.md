@@ -1895,3 +1895,23 @@ only. Feature attribution, the pool of rival histories, unscored
 cases and waveform detection are held outside the exercise. No
 configuration estimates actual pick errors or replaces a score.
 Use the existing S08 and S09 replay and no new recordings.
+
+The first independent-row calculation after 186dcd2 rules out a tie
+on H, C and X. On B the upper limit is positive. One sweep through
+the distinct marks in time order, accepting strict improvements
+on the scored rows subject to the stated timing constraints, moves
+1,150 of 1,765 marks and gives +1.16346 ms over L. Two and five
+passes gave +1.53693 and +1.55002 ms. Keep the first pass. It
+uses the outcomes deliberately to test sensitivity.
+
+**Check the missing competition constraint.** Before rerunning
+the selection, re-extract all 29 original B test windows. Keep
+each mark's features and identity. Apply the one-pass timing
+changes to the whole mark list, rerun history selection, rivalry,
+return and sharing checks. Compare the identity and status of
+every opportunity, including rejected returns. If these change,
+report the conflict and try a more restrictive construction that
+preserves them. A feasible example still would not establish that
+changing the raw waveform could produce those shifts. Check the
+group contributions and sensitivity to dropping one day. Do not
+give a time warp chosen from the outcomes any predictive credit.
