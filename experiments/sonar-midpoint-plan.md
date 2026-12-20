@@ -612,3 +612,40 @@ waveforms, ±0.8 ms search, absolute normalized peak ≥.60 with ≥.08
 margin outside ±60 µs) to assess allocation errors. Allow an
 independent check on another buoy if a consequential reversal
 appears. All searches are retrospective and retain the primary results.
+
+### Measurement checks and a listener-side constraint
+
+At e11662f all four new calibration medians (two deployments × two
+stations) lie between 0.386 and 0.395 m at 1,470 m/s. Usable 11/16
+and 12/16 on the first grid, 8/16 and 11/16 on the last. One again
+misses coverage. No displaced drive block qualified. Near-horizontal
+incidence can leave the vertical dimension unidentified. A .40 m base
+with longer slant edges also fits such arrivals.
+
+At e19e202 the labeled segment gave 1 corroborated peak at 0.50 m,
+zero in sperm-whale boxes ±2 ms. At 0.40 m, 446 of 2,581 corroborated
+peaks touched 440/527 sperm-whale boxes (mean 45.56 peaks shifted).
+Of 11 stable endpoints, five touched. In task 2, 42/60 corroborated
+peaks also touched killer-whale clicks, 12/60 touched sperm-whale
+clicks and two touched both. There were no stable endpoints there.
+This rules out species certainty from simple corroboration.
+
+The b09ab1f development alignment linked only 1 of 131 at 0.40 m.
+Its phase changed from .332 to .160 but none of its three cross-buoy
+waveform checks passed. No conclusion from that alignment.
+
+After these outcomes and before checking listener-side phase bounds,
+test an **exploratory physical consequence**. For the blind-subset
+S08 targets with verified cross-baseline lags, additionally remeasure
+B's anchor exactly as A. Require agreement on which cluster has
+the larger cue delay from B's anchor. Take the smaller of the two
+pairwise maximum delays. Use the previous P on phone 4. Show whether
+the correction implied by an early recorded pulse could still have
+been early at B's moving position. Compute a lower limit on the
+received fraction at both signs and check .50 and .75 crossings at
+the original three error budgets, with B speed bounded at 15 m/s.
+As a sensitivity require all eight history marks corroborated too.
+On linked buoy cases use the two stations themselves and require
+waveform agreement for any strong physical interpretation. Direct
+paths, time picks and the source assignments remain conditional.
+Do not change the forecast or its comparison.
