@@ -4,9 +4,9 @@
 
 The fixed correction failed. Repeating the previous gap gave a
 smaller test error on every scoreable set of pressure recordings.
-The biological question remains unresolved. **Start with the first
-two commands** to check how strong that statement is and why one
-apparent response may have been too early.
+The biological question remains unresolved. **Start with the four
+short commands** to check the strength of the failure and how the
+same primary records can support opposite chronologies.
 
 | Question | Where to look |
 | --- | --- |
@@ -17,16 +17,21 @@ apparent response may have been too early.
 | Can we say anything even with two positive gaps? | [Range and phase constraints](arrival-bound.md) |
 | Can the cue switch from early to late before a return? | [Two-station geometry, 73 truncated checks and a counterexample](angular-limit.md) |
 | Does this depend on seeing the next click at all? | [Recheck both views with the outcomes masked](prior.md) |
+| Do we have to trust the estimated bearings? | [Bounds from two earlier pulse trains](localpair.md) |
+| Does a 431.69 ms contradiction survive a different assignment? | [A possible 25.85 ms wait on the same primary record](slip.md) |
+| Was the pulse already emitted when we forecast its arrival? | [Audit the emission clock](deadline.md) |
 
 ## Reproduce
 
-Use a POSIX shell at the repository root. The two short checks need
+Use a POSIX shell at the repository root. The four short checks need
 only Python 3.11 or later. They verify arithmetic on supplied derived
 values. They do not re-extract or identify sounds.
 
 ```sh
 python3 -I -S experiments/midpoint/bounds.py
 python3 -I -S experiments/midpoint/case78.py
+python3 -I -S experiments/midpoint/timingcheck.py
+python3 -I -S experiments/midpoint/slip.py
 ```
 
 Expect upper gains over the last gap for **any nonnegative common
@@ -35,6 +40,11 @@ B, C and X with the unresolved outcomes as favorable as possible.
 Hawaii is unbounded under that stress. The second script's joint
 calculation gives 131.71637 ms at 50 m excess path, and also shows
 a positive wait of 0.77934 ms if the B4 angle is allowed to be 90°.
+The third enumerates 8, 96 and 744 combinations with 50 m
+lower bounds of 188.013505, 431.694358 and 125.792413 ms after
+emission. The last checks a [different assignment](slip.md).
+For C1 expect angles 133.247° and 48.1457° and 25.851298 ms
+of possible waiting time.
 
 ### Environment for full replay
 
@@ -237,6 +247,50 @@ shortfall on both extreme travel gates if path excess is omitted,
 and **527** and **693** active opportunities before any outcome
 filter. Each opportunity has two history lengths and four shifts
 including zero. See [the derivation and counts](prior.md).
+
+### What can the earlier pairs and the forecast clock tell us?
+
+Continue in the same environment with the masked tables above.
+Run the two slow prefix searches before joining B5. The earlier
+pair search uses only the primary history locators. The deadline
+search uses the earlier B matches and checks the reduction against
+the original angle calculation where available. The last group
+of commands uses the original outcomes.
+
+```sh
+"$PYTHON" -Es "$M/localcheck.py"
+"$PYTHON" -Es "$M/aligned.py"
+"$PYTHON" -Es "$M/deadlinecheck.py"
+for view in B C
+do
+  "$PYTHON" -Es -u "$M/localpair.py" "$D" "$view" "$D/out"
+  "$PYTHON" -Es -u "$M/deadline.py" "$D" "$D/out" "$view"
+done
+"$PYTHON" -Es -S "$M/localcounts.py" "$D/out"
+"$PYTHON" -Es -S "$M/returntime.py" "$D/out"
+"$PYTHON" -Es "$M/timingcheck.py" "$D" "$D/out"
+"$PYTHON" -Es "$M/slip.py" "$D"
+for view in B C
+do
+  "$PYTHON" -Es -u "$M/pulsecheck.py" "$D" "$D/out" "$view"
+done
+"$PYTHON" -Es -S "$M/deadlinecount.py" "$D/out"
+```
+
+Expect 250 rational enumerations, two separate 200,000-scene
+motion checks and 192 / 277 strong past-spacing pairs in B / C.
+The real three-mark emission checks start with 388 / 510 strong
+B histories regardless of the A match. [Outcome comparisons](localpair.md)
+keep incompatible combinations. [Pulse separation](pulsecheck.py)
+reports the effects separately. Pass `--tracks` to `slip.py "$D"`
+to verify the station movement using the January 11 HDF5 file.
+Include `--remote` if using that acquisition option.
+
+The raw timing alternatives in the last pressure check were selected
+by a separate analyst and by inspecting rival solutions after the
+outcomes. Those choices are specified in [slip.py](slip.py).
+The commands recheck the selected examples, not the completeness
+of the search for counterexamples.
 
 ## Forecast and counts
 

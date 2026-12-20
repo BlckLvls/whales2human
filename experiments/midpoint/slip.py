@@ -187,6 +187,15 @@ def both(label):
             angles.append(round(angle, 4))
         tau = emissions[0][-1] + length / C
         assert emissions[1][-2] < tau < emissions[1][-1] and max(extra) <= 50
+        b = p[1]
+        issue = (b[3] + 0.75 * median(b[j + 1] - b[j] for j in range(3))) / FS + 0.05
+        assert emissions[1][-1] < issue < b[4] / FS
+        print(
+            label,
+            "emission before issue / arrival after issue ms",
+            round(1000 * (issue - emissions[1][-1]), 6),
+            round(1000 * (b[4] / FS - issue), 6),
+        )
         print(
             label,
             "two angles",
