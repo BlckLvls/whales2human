@@ -82,3 +82,32 @@ python3 -I experiments/next_opening.py "$D" --transfer --details
 
 Print eligible and excluded counts, long returns per cue class, misses
 and source locators, predictions and scores. Recount independently.
+
+## After development, before transfer
+
+The [first replay](https://github.com/BlckLvls/whales2human/blob/8ebbabad3cb71b770090b0e176ae8e415c1bf6dc/experiments/next_opening.py)
+gave 97/287 scored, 4/22 following on disagreement, date Brier
+0.075934 → 0.076887 (rotation tail 0.9830). With motion, 94 returns
+gave 0.070847 → 0.071829. An independent SQLite and least-squares
+calculation agreed on all 97 triples and both acoustic probabilities
+to nine places. Keep that failed forecast and the original cutoffs.
+
+1. **Selection check.** We censored 111 overlaps. Perhaps we removed
+   exactly the exchanges that show coordination. Separately admit overlap
+   if neither of B's first two marks lies within 2 ms of another row's
+   click. Refit and compare on the expanded sample. Keep disputed and
+   malformed exclusions. This exploratory check trusts more annotations.
+2. **Source and lead check.** A direct response requires time. On the
+   original sample, remove leads under 100 ms after the deadline and
+   possible delayed copies (starts within 1 s with first gaps within
+   2 ms, comparing adjacent members of the prior–cue–return triple).
+   Refit. This guard cannot identify a path. For May also measure the
+   peak absolute mono waveform within 2 ms of each of the six marks.
+   Require both wearer openings to have even their weakest peak exceed
+   twice the stronger cue peak. Show the underlying decisions with and
+   without this conservative contrast. Never reassign from agreement.
+3. **Missing roles.** Checking headers and the Focal field before scoring
+   found all 243 labels blank in sw140b files 7, 8, 28, 30, 31, 33, 36,
+   38. Abstain on these entire files. No imputation. Keep the remaining
+   13 May files, sw103a and the original split. The transfer outcomes
+   have yet to be scored.

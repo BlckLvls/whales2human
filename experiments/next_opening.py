@@ -82,6 +82,9 @@ def annotations(root, tags):
                 continue
             path = checked(root, name.replace(".flac", ".xls"))
             sheet = xlrd.open_workbook(str(path)).sheet_by_index(0)
+            if all(x == "" for x in sheet.col_values(1)[1:]):
+                print("unassigned", path.stem, sheet.nrows-1)
+                continue
             for i in range(1, sheet.nrows):
                 cells = sheet.row_values(i)
                 times = tuple(round(float(x) * SEC) for x in cells[4:] if x != "")
@@ -162,8 +165,11 @@ def assess(group, a, own, flagged):
         return b, "malformed"
     if any(c.times[-1] > deadline for c in own):
         return b, "already underway"
-    if any(c is not b and c.start <= b.times[1]+2*MS and c.times[-1] >= b.start-2*MS
-           for c in group):
+    others = [c for c in group if c is not b and c.start <= b.times[1]+2*MS
+              and c.times[-1] >= b.start-2*MS]
+    if any(abs(x-y) <= 2*MS for c in others for x in c.times for y in b.times[:2]):
+        return b, "collision"
+    if others:
         return b, "overlap"
     return b, "scored"
 
@@ -197,7 +203,7 @@ def collect(root, tags, details):
     for c in calls:
         groups[c.rec].append(c)
     print("views", len(calls), "double-claimed focal rows", len(flagged))
-    rows = []
+    rows, overlaps = [], []
     for tag, day in tags.items():
         before = movement(root, tag, day) if not day.startswith("2018") else None
         counts = Counter()
@@ -225,11 +231,12 @@ def collect(root, tags, details):
                 counts[status] += 1
                 if details:
                     print("issue", rec, own[-1].row, a.row, b.row if b else "-", status)
-                if status == "scored":
+                if status in ("scored", "overlap"):
                     motion = before(a.start) if before else ()
-                    rows.append(Forecast(day, own[-1], a, b, features, motion))
+                    target = rows if status == "scored" else overlaps
+                    target.append(Forecast(day, own[-1], a, b, features, motion))
         print(day, tag, dict(counts))
-    return rows
+    return rows, overlaps
 
 
 def ridge(train, test, y):
@@ -253,14 +260,14 @@ def evaluate(x, y, days, holdout):
     """Cross-fit by date, or train on development once for all transfer dates."""
     pred = np.empty((len(y), 2))
     slopes = {}
-    for day in (["transfer"] if holdout else np.unique(days)):
+    for day in (["transfer"] if holdout else sorted(set(days.tolist()))):
         test = np.isin(days, list(TEST.values())) if holdout else days == day
         for j, features in enumerate((x[:, :-1], x)):
             pred[test, j], slope = ridge(features[~test], features[test], y[~test])
         slopes[day] = slope
     use = test if holdout else np.ones(len(y), bool)
     losses = (pred[use]-y[use, None])**2
-    scores = {d: losses[days[use] == d].mean(axis=0) for d in np.unique(days[use])}
+    scores = {d: losses[days[use] == d].mean(axis=0) for d in sorted(set(days[use].tolist()))}
     return pred[use], scores, slopes
 
 
@@ -286,7 +293,7 @@ def rotate(rows, x, y, days, observed):
           f"mean gain {mean(null):+.6f}, upper tail {tail:.4f}")
 
 
-def report(train, test=None, motion=False, details=False):
+def report(train, test=None, motion=False, details=False, checks=False):
     holdout = test is not None
     rows = test if holdout else train
     print("transfer" if holdout else "development", "with motion" if motion else "acoustic")
@@ -314,7 +321,7 @@ def report(train, test=None, motion=False, details=False):
             l, a, b = r.previous, r.cue, r.response
             print("prediction", a.rec, l.row, a.row, b.row, l.long, a.long, b.long,
                   f"{(b.start-a.start)/MS-500:.3f} {p:.9f} {q:.9f}", int(u), int(v))
-    if holdout:
+    if holdout or checks:
         return
     deletions = {}
     for d in scores:
@@ -326,15 +333,64 @@ def report(train, test=None, motion=False, details=False):
         rotate(rows, x, y, days, gain(scores))
 
 
+def longer_lead(r):
+    triple = (r.previous, r.cue, r.response)
+    return (r.response.start-r.cue.start >= 600*MS
+            and not any(b.start-a.start <= SEC and abs(b.gap-a.gap) <= 2*MS
+                        for a, b in pairwise(triple)))
+
+
+def contrast(root, rows):
+    """Independent of long/short. A loud impulsive mark can still be a reflection."""
+    import soundfile as sf
+    audio = {}
+    kept = []
+    for r in rows:
+        if r.day == TEST["sw103a"]:
+            kept.append(r)
+            continue
+        rec = r.cue.rec
+        if rec not in audio:
+            audio[rec] = sf.read(checked(root, f"S04/{rec}.flac"))
+        wave, fs = audio[rec]
+        if wave.ndim != 1 or fs != 60000:
+            raise ValueError(f"Expected 60 kHz mono in {rec}")
+
+        def peaks(c):
+            for t in c.times[:2]:
+                i = round(t*fs/SEC)
+                if i < 120 or i+120 >= len(wave):
+                    raise ValueError(f"Missing audio around {rec} row {c.row}")
+                yield np.max(np.abs(wave[i-120:i+121]))
+
+        b = min(*peaks(r.previous), *peaks(r.response))
+        a = max(peaks(r.cue))
+        print("contrast", rec, r.cue.row, f"weakest wearer {b:.5f} strongest cue {a:.5f}",
+              "pass" if b > 2*a else "uncertain")
+        if b > 2*a:
+            kept.append(r)
+    return kept
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="external directory with S13, S06 and optionally S04")
     parser.add_argument("--transfer", action="store_true")
     parser.add_argument("--details", action="store_true")
+    parser.add_argument("--checks", action="store_true", help="challenge overlap and source decisions")
     args = parser.parse_args()
-    dev = collect(args.root, DEV, args.details and not args.transfer)
-    test = collect(args.root, TEST, args.details) if args.transfer else None
+    dev, extra = collect(args.root, DEV, args.details and not args.transfer)
+    test, more = collect(args.root, TEST, args.details) if args.transfer else (None, [])
     report(dev, test, details=args.details)
     with_motion = [r for r in dev if r.motion]
     test_motion = None if test is None else [r for r in test if r.motion]
     report(with_motion, test_motion, motion=True, details=args.details)
+    if args.checks:
+        print("Include separable overlaps")
+        report(dev + extra, test + more if args.transfer else None, checks=True, details=args.details)
+        print("Require lead and screen for delayed copies")
+        report(list(filter(longer_lead, dev)), list(filter(longer_lead, test)) if args.transfer else None,
+               checks=True, details=args.details)
+        if args.transfer:
+            print("Require May source contrast, keep 2016 unchanged")
+            report(dev, contrast(args.root, test), checks=True, details=args.details)
