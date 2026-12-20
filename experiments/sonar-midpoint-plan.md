@@ -1081,3 +1081,25 @@ counterexamples. Also report the **latest possible** Rec-C arrival
 difference under both extra station envelopes for full coverage and
 allowing one omission, to quantify the margin and distinguish an
 almost simultaneous pair from a substantial reversal.
+
+### How fragile is the bound?
+
+The exact sweep at b560721 caps savings vs the last gap at −0.087891,
+−6.216583 and −3.757398 ms on Rec-B, the companion and the extra
+Rec-B time. The reverse direction does admit +0.328124 on Rec-B under
+favorable completions. With enough unresolved calls even the tail on
+S08 has positive slope. An independent calculation reproduced these
+limits. No estimate here corrects wrong source assignments.
+
+As a final stress test of this *same* inequality, tabulate it leaving
+out each day and with equal weight per decision. At the original
+correction only, count how few scored targets, given arbitrary
+replacement times, could overturn the result with the unresolved
+cases already maximally favorable. Keep histories and opportunities
+fixed. Check the mechanical readiness rule too. At issue we cannot
+guarantee that a very recent arrival in the 50 ms processing buffer
+is known yet. Count **every** opportunity known at the preceding
+cutoff with recording through issue, giving every such late case
+the benefit of the doubt as unresolved. Keep the offline result
+separate. These post-score checks probe the sensitivity of the
+negative result. They are not new predictions or independent tests.
