@@ -111,6 +111,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("inputs", type=Path)
     p.add_argument("--checks", action="store_true", help="run artificial examples only")
+    p.add_argument("--calibration", action="store_true", help="check S09 archived emissions only")
     p.add_argument("--test", action="store_true", help="include the fixed transfer set")
     p.add_argument("--literal", action="store_true", help="replay literal binary comparisons")
     p.add_argument("--out", type=Path, help="write detailed decisions outside the repository")
@@ -119,6 +120,10 @@ def main():
     p.add_argument("--reach", action="store_true", help="audit selected lags at full resolution")
     p.add_argument("--audit", action="store_true", help="re-read prefixes through the first issue per day")
     args = p.parse_args()
+    if args.calibration:
+        import calibration
+        calibration.run(args.inputs / "S09" / "calibration")
+        return
     if args.checks:
         import checks
         checks.check()
