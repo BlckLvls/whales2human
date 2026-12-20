@@ -482,3 +482,21 @@ On development 294 forecasts were determinable at the phase cutoff,
 all had data through attempted issue and 3 were already too late.
 Including two corroborated late targets leaves a 0.750132 ms loss
 on 188 targets. The conditional table still matches byte for byte.
+
+### Frozen S08 and Dominica transfer
+
+The implementation at 30dbe5a, with the [137 test digests](midpoint/test.sha256)
+in this commit, is frozen for S08 and the 2023 IPI sample. The 143
+minute files passed the expected byte and public MD5 checks, have 143
+distinct SHA-256 digests, and the original six match the development
+manifest. Two timed-out transfers succeeded on retry. The reserved
+24,765,247,889 bytes have not been decoded here. No threshold changes.
+Execute once from this revision and retain the reports, all outcomes
+and failed transfers. Independent replay and numerical verification
+are allowed. The S09 instrument check continues separately.
+
+```sh
+python -I experiments/midpoint "$D" --test --audit --reach --out "$D/final"
+python -I experiments/midpoint "$D" --source array --reverse --test --audit --out "$D/final"
+python -I experiments/midpoint "$D" --source ipi --literal --test --out "$D/literal"
+```
