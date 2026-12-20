@@ -1462,3 +1462,30 @@ the resulting lack of evidence without relaxing cutoffs. Verify
 the mathematical claims independently on known moving geometries.
 A lower bound that survives these checks would still require the
 primary and companion assignments and the stated propagation model.
+
+### Further related work and exact overlap
+
+After the original scoring, upstream through 979d1bb added the
+[Hawaii pace check](../theories/current/hawaii-pace.md) in
+[#74](https://github.com/DenisSergeevitch/whales2human/pull/74).
+Comparing [its six hashes](hawaii-pace.sha256) with ours gives
+two matches, 1705_20171028_204027_033 in development (266) and
+1706_20170716_035121_568 in test (53). Neither is from 121,
+which supplies all our Hawaii test scores and is shared with F01.
+The [last opening](../theories/failed/latest-gap.md) and
+[gap change](../theories/failed/gap-change.md) studies concern
+other opening-interval predictions.
+
+The later public work includes [#178](https://github.com/DenisSergeevitch/whales2human/pull/178)
+on the phase of **coda starts** and a future-cue check,
+[#176](https://github.com/DenisSergeevitch/whales2human/pull/176)
+on acoustic support for alternating roles in four calls, and
+[#183](https://github.com/DenisSergeevitch/whales2human/pull/183)
+on reused first-click assignments. [#186](https://github.com/DenisSergeevitch/whales2human/pull/186)
+targets tag pitch. [#180](https://github.com/DenisSergeevitch/whales2human/pull/180)
+checks a plotted Gulf bout clock and
+[#185](https://github.com/DenisSergeevitch/whales2human/pull/185)
+reports that candidate echo paths prevent assignment on its Bahamas
+channel. None supplies a newly identified listener's incoming sound
+and emitted individual pulse here. No code, scores or recordings
+were imported from these pull requests.

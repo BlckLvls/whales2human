@@ -107,6 +107,7 @@ digests, six-channel pressure at 500 kHz, and the survey geometry
 and detection labels. Derived peak delays, counts, forecast residuals
 and physical checks are ours. Earlier analyses include [F01](theories/failed/rapid-invitation.md)
 and [#55](https://github.com/DenisSergeevitch/whales2human/pull/55).
+Two FLACs [overlap #74 by digest](experiments/sonar-midpoint-plan.md#further-related-work-and-exact-overlap).
 No audio or survey workbook included.
 
 ## S09 WhaleSonic
