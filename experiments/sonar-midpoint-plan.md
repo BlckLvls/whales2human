@@ -387,3 +387,25 @@ lower bound on range. With just two receivers, positive lags and
 physically feasible across-phone differences always admit a causal
 in-line construction. Seek an independent constraint instead of
 interpreting consistency as proof of a response.
+
+### Buoy measurement before development inspection
+
+Use a centred 97-tap 3.5–19 kHz FIR at 100 kHz on each sensor. Detect
+0.21 ms peaks on Top over ±8 ms and above 25 times the preceding
+0.1 s median power. Allow 38 ms at edges. Use 1.41 ms normalized
+cross-correlations around that peak, ±0.4 ms search, interpolated
+delay, margin outside ±60 µs. Two disjoint sets of edges of a regular
+0.5 m tetrahedron each give a direction without knowing its compass
+orientation. Use T→A→B→C, all edges ≥.65 peak with ≥.08 margin.
+Check using T→B, T→C, A→C, each ≥.50 with ≥.06 margin. They share
+sensors. Center relative delays and multiply by √8 to obtain a vector
+whose norm is slowness in µs/m. Require 610–750 on each reconstruction.
+Normalize to unit length, require a chord difference ≤.06 for support.
+
+Track unit directions within .105 of the anchor and .14 of one
+another, with intervening competitors out to .18. A and B must be
+separated by ≥.36, and by ≥.28 on the corroborating estimate with
+consistent vector difference (positive dot product). Use the same
+rules for stability, time, duplicates, scoring and controls. Report
+every abstention. Correct the threshold rule only for demonstrated
+measurement problems and log the original version before any change.
