@@ -1038,3 +1038,25 @@ same original forecast to repeating the latest gap under the most
 favorable possible errors for all unresolved cases (keep dates
 without a score if they had a forecast). Keep the bounds separate
 from sampling uncertainty. This is a post-score diagnostic.
+
+### A useful finite-sample limit
+
+Using the fixed locators (integer clicks, equal day weights), the
+benefit slope at zero in units of the original correction is
+−1.746212 ms on S08 and −1.914365 on Rec-B. Any positive multiple
+loses to the median there. On the companion and extension samples
+the slopes start positive. Two supporting lines already cap every
+gain at 0.489616 and 0.264626 ms respectively. The original shift
+cannot beat repeating the latest gap in **any** of the three Norway
+comparisons even granting every unresolved forecast the full
+difference between the predictions. These are finite-sample
+inequalities conditional on the measured marks, not population
+bounds. The 0.489616 cap being close to 0.5 is not evidence about
+the population threshold.
+
+As a stronger partial-identification check, ask if both conclusions
+hold jointly for arbitrary fixed multipliers, including the reverse,
+when unresolved cases have arbitrary missing values. Use the same
+two supporting lines, the triangle inequality, and an asymptotic
+absolute-value bound; no coefficient fits. Check the algebra by a
+separate reconstruction. Report any inconclusive case explicitly.
