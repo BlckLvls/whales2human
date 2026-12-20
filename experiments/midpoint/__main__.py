@@ -9,6 +9,7 @@ import numpy as np
 
 import analysis
 import predict
+import reach
 import signals
 
 # Non-wrapping, non-integer offsets in seconds, in both directions.
@@ -69,15 +70,19 @@ def write(path, rows):
             writer.writerows(rows)
 
 
-def run(records, name, out, model=None, train=False, literal=False):
+def run(records, name, out, model=None, train=False, literal=False, folder=None):
     print("\n", name, flush=True)
-    flow = []
+    flow, limits = [], []
+    if folder:
+        intervals = signals.geometries(folder)
     days = defaultdict(Counter)
     data = defaultdict(list)
     for rec in records:
         for shift, cases, counts in predict.evaluate(rec, SHIFTS, literal):
             data[shift].extend(cases)
             if not shift:
+                if folder:
+                    limits.extend(reach.measure(folder, intervals, cases))
                 days[rec.day].update(counts)
                 flow.append(dict(day=rec.day, encounter=rec.encounter, file=rec.name, **counts))
     if not flow:
@@ -93,7 +98,10 @@ def run(records, name, out, model=None, train=False, literal=False):
         print("Context error in sample")
     analysis.describe(data[0], model)
     analysis.decoy_summary(data)
+    if folder:
+        reach.summary(limits)
     if out:
+        write(out / (name+"-reach.csv"), limits)
         write(out / (name+"-flow.csv"), flow)
         write(out / (name+"-cases.csv"), [details(c, model) for c in data[0]])
     return model
@@ -107,6 +115,7 @@ def main():
     p.add_argument("--out", type=Path, help="write detailed decisions outside the repository")
     p.add_argument("--source", choices=("both", "array", "ipi"), default="both")
     p.add_argument("--reverse", action="store_true", help="use the opposite hydrophone cluster")
+    p.add_argument("--reach", action="store_true", help="audit selected lags at full resolution")
     p.add_argument("--audit", action="store_true", help="re-read prefixes through the first issue per day")
     args = p.parse_args()
     if args.out:
@@ -116,7 +125,9 @@ def main():
         if args.source != "ipi":
             tag = "reverse" if args.reverse else "array"
             stream = arrays(args.inputs, split, args.reverse, args.audit)
-            models[tag] = run(stream, split+"-"+tag, args.out, models.get(tag), split == "dev", args.literal)
+            folder = args.inputs / "S08" if args.reach and not args.reverse else None
+            models[tag] = run(stream, split+"-"+tag, args.out, models.get(tag),
+                              split == "dev", args.literal, folder)
         if args.source != "array":
             records = list(signals.workbook(args.inputs / "IPI_dataset.xlsx", split, 0 if args.literal else 1e-9))
             for kind in ("ipi", "first"):
