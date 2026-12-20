@@ -12,6 +12,7 @@ same primary records can support opposite chronologies.
 | --- | --- |
 | Could another strength of adjustment win? | [Error bounds, missing returns and wrong matches](limits.md) |
 | Could 3 ms of uncertainty change a 0.37 ms gain? | [Vary each target with the forecasts fixed](limits.md#what-if-a-recorded-return-time-is-off-by-3-ms) |
+| What if earlier peaks also move by 3 ms? | [One simultaneous reversal among four sets](limits.md#what-if-the-same-peak-also-supplies-a-previous-gap) |
 | Could the simulation seed explain the failure? | [All day resamples and bounds for all file rotations](#verify-the-uncertainty-without-a-random-seed) |
 | Which packets qualified and how were they scored? | [Forecast and counts](#forecast-and-counts) |
 | Did all forecasts point to a future recorder time? | [Check issue and the target horizon](#were-the-predicted-times-still-in-the-future) |

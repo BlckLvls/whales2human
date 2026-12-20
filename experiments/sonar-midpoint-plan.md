@@ -1956,3 +1956,14 @@ gain over both baselines or a clear limit to the test. We will
 not tune this example to hit another target. No such example
 can fix the lack of five well-populated days. No adjusted mark
 will be used in the original scoring or released as ground truth.
+
+The specified replacement alone worked. After re-extracting all
+29,489 B marks with the existing feature rule, [both variants](midpoint/limits.md#can-the-correction-beat-both-clocks-at-once)
+kept the identities and statuses of every case in the original
+ledger. The joint version moved 1,050 marks. It saved 0.402175 ms
+over P and 2.809374 ms over L with equal day weights. The saving
+over P becomes −0.524790 ms without December 1. Both contrasts
+are negative under pooling. The other three samples cannot tie L
+in this timing box, even with independent shifts on every row.
+We did not search for more favorable changes. The observed result,
+failed control checks and biological limits stand.

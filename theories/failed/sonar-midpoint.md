@@ -36,10 +36,10 @@ of B's last three gaps. The adjusted one adds the cue.
 
 | Test observations | Scored returns | Days with ≥10 | Median | Adjusted | Last gap |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Hawaii](../../SOURCES.md#s08-hawaiian-array) | 17 | 1 | 23.03 | 24.77 | **11.17** |
-| [Norway](../../SOURCES.md#s09-whalesonic), buoy B | 424 | 3 | 31.71 | 34.18 | **27.01** |
-| Norway, other buoy in the same deployments | 563 | 3 | 48.80 | 48.43 | **30.03** |
-| Norway, additional time on B | 445 | 4 | 44.24 | 44.54 | **33.39** |
+| H · [Hawaii](../../SOURCES.md#s08-hawaiian-array) | 17 | 1 | 23.03 | 24.77 | **11.17** |
+| B · [Norway](../../SOURCES.md#s09-whalesonic), buoy B | 424 | 3 | 31.71 | 34.18 | **27.01** |
+| C · Norway, other buoy in the same deployments | 563 | 3 | 48.80 | 48.43 | **30.03** |
+| X · Norway, additional time on B | 445 | 4 | 44.24 | 44.54 | **33.39** |
 
 **All three Norwegian rows are exploratory.** The nominal half-metre
 array model produced zero pairs. A separate check on recorded speaker
@@ -90,6 +90,17 @@ can also matter. Keep the forecasts fixed and allow each scored
 return to move by up to 3 ms either way. The apparent 0.37 ms
 improvement over the median could range from a 0.08 ms loss to
 a 0.55 ms gain. The last gap still wins on all four scored sets.
+
+What if the same peak also helps predict a later gap? Allow
+[all prior marks to move too](../../experiments/midpoint/limits.md#what-if-the-same-peak-also-supplies-a-previous-gap).
+With the same scored rows, the last gap still wins on H, C and X.
+On B we could manufacture a win over **both** clocks by moving
+1,050 of 1,765 marks by up to 3 ms using the answers. Checking
+all competing marks preserved all 544 assignments and statuses.
+The resulting 0.40 ms gain over the median becomes a 0.52 ms loss
+without the sole December 1 score. Even the most favorable shifts
+cannot beat the last gap on any of B's three days with ten or more
+scores. These shifts are hypothetical.
 
 Perhaps we picked a poor starting forecast. **Adding the same
 correction to the last gap itself** also increased error in all

@@ -303,3 +303,51 @@ separating inequality ruled out 5,589 of 8,694 orders. The
 6,210 remaining programs each had matching rational upper and
 lower certificates. Their maxima agreed exactly with all 1,449
 individual ceilings. This checks arithmetic on the same data.
+
+### Can the correction beat both clocks at once?
+
+The first shared construction made P+d slightly **worse** in
+absolute terms, from 34.175 to 34.399 ms. L worsened more, from
+27.012 to 35.115 ms. Repeating P still beat P+d by 1.685 ms.
+We then checked P directly. The separate 3 ms ceilings for gains
+over P are +1.196729, +2.853592, +2.041121 and +1.970059 ms
+for H, B, C and X. These are **separate maxima**. The negative
+limits against L already exclude simultaneous wins on H, C and X.
+
+The B case from December 1 contributes a whole sixth of the
+score. [Using the known times](../sonar-midpoint-plan.md#do-the-earlier-timestamps-matter-for-the-last-gap-comparison)
+we specified one alternative to the first construction. Change
+only that row's displacements to (0, +3, +1, −3) ms on B₁…B₄,
+(0, 0, 0, −3) on A₁…A₄ and +3 on the return. The last two B
+gaps then become 673.86 and 673.82 ms, and the return is at
+680.67 ms. The correction changes the P prediction to 682.443 ms
+if the relative cue offset is 422.76 ms. All 544 assignments and
+statuses survive, now with 1,050 moved marks. The program checks
+both versions against all competing marks in the same invocation.
+
+| B, equal day weights | P | P+d | L | Gain over P | Gain over L |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Measured | 31.711 | 34.175 | 27.012 | −2.465 | −7.163 |
+| First shared example | 32.714 | 34.399 | 35.115 | −1.685 | +0.716 |
+| Change December 1 only in that example | 31.824 | 31.422 | 34.231 | +0.402 | +2.809 |
+
+Thus a joint reversal on B **is possible**. The constructed
+0.402 ms gain still misses 0.5 ms and becomes a 0.525 ms loss
+without December 1. Pool the 424 returns and the same construction
+loses 0.431 ms to P and 5.441 ms to L. This is one example, with
+no claim of optimality. It gives no evidence of a biological effect.
+
+To check the ceiling against P, orient all absolute times by the
+residual sign s as above. Maximize the oriented return and minimize
+the oriented b₄. Decreasing b₄ reduces the median or leaves it fixed.
+The uncorrected forecast changes by at least as much as F in that
+direction. At fixed b₄ choose the smallest possible oriented median.
+Each unit of decrease helps the signed term by one and can cost
+at most 0.95 in the absolute error. The median is the minimum of
+three pairwise maxima. For disjoint gaps the individual minima
+can coincide. For adjacent gaps minimize their maximum by making
+the span as short as possible, then taking their shared mark as
+close as allowed to the midpoint. This gives the largest of the
+two individual minimum gaps and half the minimum span. Project
+the return onto the remaining interval of F over A. Another 6,210
+linear programs checked these 1,449 maxima exactly.

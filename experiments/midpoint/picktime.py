@@ -175,6 +175,18 @@ def assignments(rec):
     return entries
 
 
+# Deliberately chosen using the known outcome. See the last section of the plan.
+DAY = "2023-12-01"
+JOINT = (0, 3, 1, -3, 0, 0, 0, -3, 3)
+
+
+def shifted(rec, mapping):
+    marks = [m._replace(time=mapping.get(m.locator, m.locator) / 100000) for m in rec.marks]
+    assert all(a.time < b.time for a, b in zip(marks, marks[1:]))
+    assert not marks or 0 <= marks[0].time <= marks[-1].time <= rec.end
+    return assignments(replace(rec, marks=marks))
+
+
 def recheck(rec, reference, counts):
     """Retain original sample labels as identifiers. All decisions use the updated times."""
     before = assignments(rec)
@@ -189,10 +201,7 @@ def recheck(rec, reference, counts):
         first_moved=sum(k != v for k, v in mapping.items()),
     )
     for attempt in range(len(mapping) + 1):
-        marks = [m._replace(time=mapping.get(m.locator, m.locator) / 100000) for m in rec.marks]
-        assert all(a.time < b.time for a, b in zip(marks, marks[1:]))
-        assert not marks or 0 <= marks[0].time <= marks[-1].time <= rec.end
-        after = assignments(replace(rec, marks=marks))
+        after = shifted(rec, mapping)
         diff = before.keys() ^ after.keys()
         if not diff:
             assert all((before[k].issue <= rec.end) == (after[k].issue <= rec.end) for k in before)
@@ -207,7 +216,7 @@ def recheck(rec, reference, counts):
         for t in reset:
             mapping[t] = t
     assert not diff and all(abs(k - v) <= 300 for k, v in mapping.items())
-    counts.update(final_moved=sum(k != v for k, v in mapping.items()))
+    counts.update(restored_run_moved=sum(k != v for k, v in mapping.items()))
     for case in after.values():
         if case.status != "scored":
             continue
@@ -215,7 +224,47 @@ def recheck(rec, reference, counts):
         assert feasible(*m, 100)
         g = abs(case.outcome - case.b.gaps[-1]) - abs(case.outcome - case.b.period - case.correction)
         assert abs(g * 2_000_000 - gain(*m[:4], *m[7:])) < 1e-6
+    joint = mapping
+    if rec.day == DAY and trials:
+        (sole,) = trials
+        joint = {t: t + 100 * delta for t, delta in zip(sole, JOINT, strict=True)}
+        assert len(joint) == 9 and max(map(abs, JOINT)) <= 3
+        check = shifted(rec, joint)
+        assert check.keys() == before.keys()
+        assert all((before[k].issue <= rec.end) == (check[k].issue <= rec.end) for k in before)
+        assert feasible(*(joint[k] for k in sole), 100)
+    counts.update(joint_moved=sum(k != v for k, v in joint.items()))
     return mapping
+
+
+def contrasts(rows, shifts, joint):
+    def fmt(x):
+        return round(float(x / 2000), 8)
+
+    data = []
+    for d, f, t in rows:
+        q = [shifts[d, f][k] for k in t]
+        if joint and d == DAY:
+            q = [k + 100 * delta for k, delta in zip(t, JOINT, strict=True)]
+        y = q[8] - q[3]
+        p = median([q[j + 1] - q[j] for j in range(3)])
+        delta20 = 2 * (q[7] - q[3]) - p
+        err = abs(20 * (y - p) - delta20)
+        data.append((d, 20 * abs(y - p) - err, gain(*q[:4], *q[7:])))
+    for i, name in enumerate(("P", "L"), 1):
+        values = [(r[0], r[i]) for r in data]
+        print(
+            "joint" if joint else "restored",
+            name,
+            "by day / pooled",
+            fmt(average(values)),
+            fmt(Fraction(sum(g for _, g in values), len(values))),
+        )
+        print("day, count, gain, gain omitting this day")
+        for day in sorted({d for d, _ in values}):
+            scores = [g for d, g in values if d == day]
+            other = average((d, g) for d, g in values if d != day)
+            print(day, len(scores), fmt(Fraction(sum(scores), len(scores))), fmt(other))
 
 
 def witness(folder, path_cases):
@@ -231,20 +280,10 @@ def witness(folder, path_cases):
         shifts[day, path.name] = recheck(rec, byfile.pop((day, path.name), []), counts)
     assert not byfile
     print(dict(sorted(counts.items())))
-    values = []
-    for d, f, p in read(path_cases):
-        q = [shifts[d, f][t] for t in p]
-        values.append((d, gain(*q[:4], *q[7:])))
-    print(
-        "B witness, by day and pooled",
-        round(float(average(values) / 2000), 8),
-        round(sum(g for _, g in values) / (2000 * len(values)), 8),
-    )
-    print("day, count, gain, gain omitting this day")
-    for day in sorted({d for d, _ in values}):
-        scores = [g for d, g in values if d == day]
-        other = average((d, g) for d, g in values if d != day) / 2000
-        print(day, len(scores), round(sum(scores) / (len(scores) * 2000), 8), round(float(other), 8))
+    rows = read(path_cases)
+    assert sum(d == DAY for d, _, _ in rows) == 1
+    for joint in (False, True):
+        contrasts(rows, shifts, joint)
     return shifts
 
 

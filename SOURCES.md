@@ -119,8 +119,9 @@ July 16 03:50 through 03:52 UTC matches three #55 hashes (53).
 [development](experiments/midpoint/dev.sha256) and [test](experiments/midpoint/test.sha256)
 digests, six-channel pressure at 500 kHz, and the survey geometry
 and detection labels. Derived peak delays, counts, forecast residuals,
-[rotation gains](experiments/midpoint/rotation-floors.txt) and
-physical checks are ours. Earlier analyses include [F01](theories/failed/rapid-invitation.md)
+[rotation gains](experiments/midpoint/rotation-floors.txt),
+[timing uncertainty calculations](experiments/midpoint/limits.md#what-if-the-same-peak-also-supplies-a-previous-gap)
+and physical checks are ours. Earlier analyses include [F01](theories/failed/rapid-invitation.md)
 and [#55](https://github.com/DenisSergeevitch/whales2human/pull/55).
 Two FLACs [overlap #74 by digest](experiments/sonar-midpoint-plan.md#further-related-work-and-exact-overlap).
 For S08 provenance we compared our digests with @vezmenov's
@@ -159,7 +160,9 @@ Channel and bottom-hydrophone metadata were also inspected to assess
 recorder availability and separation. No bottom recordings used in
 this comparison. Timing, geometry calculations, summaries and error
 tables are new, including [per-file changes in gain](experiments/midpoint/rotation-floors.txt)
-under cyclic shifts of cue phase. The [derived earlier matches](experiments/midpoint/earlier-ticks.json)
+under cyclic shifts of cue phase. We also [shifted peak times](experiments/midpoint/limits.md#can-the-correction-beat-both-clocks-at-once)
+after feature extraction, using all 29 Rec-B test windows to
+recheck assignment. The [derived earlier matches](experiments/midpoint/earlier-ticks.json)
 and [substitution checks](experiments/midpoint/slip.py) use three
 January 11, 2024 slices (6300 and 9900 seconds on Rec-B and
 6300 seconds on Rec-C, with the opposite station for alignment).
