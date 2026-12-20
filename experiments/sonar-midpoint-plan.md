@@ -1357,3 +1357,31 @@ block at the start. Preserve the locked results. Recount the same
 B4 checks separately requiring the entire four-mark band to fit
 both detectors. A missing auxiliary alternative never makes a
 unique identification. This does not affect the three-mark check.
+
+### Check the earlier single packet under the wider travel model
+
+The newer coverage test uses Rec-C as companion on January 11.
+The selected packet 78 calculation instead used Rec-A. Recheck
+that original B4 packet directly with **the same wider travel
+formula** used in the masked audit. Use nominal 3D separation from
+the last whole second before each B tick, the same 10 m bands and
+movement allowance. Enumerate additional independent and auxiliary
+routes, including any delayed alternatives. At issue use only the
+last completed half-second block for the independent search and the
+full processed prefix for the auxiliary search as in the original
+calculation. Report coverage at the stricter pre-buffer cutoff even
+if that means no check. Recompute the weakest B4 result over both
+original and new alternatives with the new lower spacing and the
+smaller primary angle. Compare with the old formula on the old
+inputs. Separately recheck the original broad A and B5 families on
+each of Rec-A, C, D at these wider bands on complete recordings.
+Preserve the conditional earlier version and disclose any loss of
+a sign, a gap or uniqueness. No new assignment chosen to rescue 78.
+
+A constructed auxiliary boundary match can be lost at a floating
+point endpoint. Exact midpoint ties can also appear slightly early.
+There are zero exact midpoint ties in any primary test case by
+integer ticks, including abstentions. Recheck the optional B4
+endpoints of the masked test with exact integer comparisons for
+each delay, linear slope and residual. Report differences, if any,
+separately. Verify the old four-mark comparisons where feasible.

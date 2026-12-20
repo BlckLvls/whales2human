@@ -26,6 +26,15 @@ def counts(rows):
     return [len(g) for g in [rows, strong, tested, early, half, late]]
 
 
+def both_detectors(row):
+    # The auxiliary detector takes its noise floor from the previous 100 ms.
+    if not row["gate_ms"]:
+        return False
+    lo, _, _, hi = map(int, row["b"].split())
+    radius = 100 * int(row["gate_ms"])
+    return lo - radius >= 10000 and hi + radius + 3800 < int(row["block_end"])
+
+
 def compare(folder, view):
     name = "buoy" if view == "B" else "second"
     original = records(folder / f"test-{name}-40-cases.csv")
@@ -48,6 +57,8 @@ def compare(folder, view):
         primary = groups[n, 0]
         real = list(primary.values())
         print(view, n, "early among active", sum(float(r["phase"]) < 0.5 for r in real))
+        if n == 4:
+            print(view, "both detectors", counts([r for r in real if both_detectors(r)]))
         for day in sorted({r["day"] for r in real}):
             print(view, n, day, counts([r for r in real if r["day"] == day]))
         shared, displaced = [], []
