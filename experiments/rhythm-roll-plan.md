@@ -159,3 +159,18 @@ loads or scores. S01 row 1671 contains two positive 0.1 µs intervals,
 which round to zero. Validate positivity before rounding. Keep the
 tied marks as competitors. Its third interval fails the existing 15 ms
 opening rule. No replacement or change of precision.
+
+## Transfer result and attribution audit
+
+The locked rule yielded 91 cases and 7 large changes. MAE went from
+9.330212° to 9.275084°. The gain of 0.055127° missed 0.25° and the
+rotation tail was 0.535. The isolated refit gained −0.000155°.
+All seven dates are now used for this question. No new predictions.
+
+[PR #21](https://github.com/DenisSergeevitch/whales2human/pull/21)
+challenges interpreting a local role as the wearer. After scoring,
+check both S01 openings in every primary pair against the explicit
+Focal flag in the [Assayag et al. release](https://github.com/MaorAssayag/coda-sequences-relations-and-prediction/tree/aab40e2bac7bf2dae2c3b9b2b752ba262b66fc93).
+Require a unique match by tag, start rounded to 0.1 ms and first three
+gaps within 2 µs each. Report misses and disagreements without changing
+the score. These tables share recordings and may share labels.
