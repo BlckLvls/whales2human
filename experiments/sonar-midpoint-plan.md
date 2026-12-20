@@ -1696,3 +1696,49 @@ positive nor the negative timing examples can settle the behavior
 of an independently observed animal. A new test needs incoming
 sound at that animal and a local record of its movement and
 emissions, on untouched encounters.
+
+### Related samples at the final audit
+
+The [#205 plan](https://github.com/vezmenov/whales2human/blob/8382623436a086456f28389cfdc1a2831b430349/experiments/hawaii-phase-plan.md)
+uses a projected collision at 10–100 ms and a 10 ms displacement
+30 ms after the anchor. We use a pulse already recorded in the
+central half of the interval, a proportional correction and a
+later issue time. Its 11 listed test detections include ten in
+our [schedule](midpoint/schedule.csv), all but 269. On those ten
+IDs (105, 175, 181, 235, 236, 240, 304, 337, 352, 392) our
+18 minutes across eight day groups have 29 stable endpoints,
+all without a qualifying cue. We checked encounter keys, not file
+identity. Exact overlap with that draft's future minutes is unknown.
+The development work also shares October 28.
+
+The [#188 draft](https://github.com/DenisSergeevitch/whales2human/pull/188)
+examines pulse reuse in Guadeloupe. Our [S120 work](midpoint/audits.md#within-click-spacing)
+uses the same workbook and digest as [#126](https://github.com/DenisSergeevitch/whales2human/pull/126).
+[#202](https://github.com/DenisSergeevitch/whales2human/pull/202)
+includes bottom sensors in Norway. Our pressure comparisons use
+buoys there. [#208](https://github.com/DenisSergeevitch/whales2human/pull/208)
+concerns replies to codas identified on tags. It is a different
+target even if it could clarify the timing problem. We reviewed
+descriptions or plans only. No PR code executed.
+
+### Numerical verification without simulation noise
+
+All outcomes and the simulated uncertainty results above are known.
+This is a reproduction of the original comparisons. No new cohort,
+forecast, response test or decision rule. Before packaging, check
+whether finite random draws could account for the missed uncertainty
+criteria. Use only the same scored day groups and file order. For
+each original pressure test with more than one scored day, give
+the exact 2.5% and 97.5% inverse-CDF quantiles over all ordered
+whole-day bootstrap draws, weighting repeated days by multiplicity.
+Also recount the sign tail. For all four tests bound the exact
+probability of a rotation at least as good as observed. Weight each
+file shift equally within that file, including zero. Use integer
+sample arithmetic, round each file's change **down** in units of
+0.0001 ms after day weighting, and allow a full unit per movable
+file for the upper bound. Retain the original tie tolerance.
+Check against the known 58/120 enumeration, small brute-force
+products and the original simulations, which remain the primary
+numbers. Report any disagreement over the thresholds and preserve
+the original score in all cases. These are checks of arithmetic
+on fixed data. The number of biological encounters cannot increase.
