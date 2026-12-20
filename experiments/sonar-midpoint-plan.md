@@ -1594,3 +1594,46 @@ last primary path excess. Report an example by direct verification,
 an analytic incompatibility, or unresolved. No further selection of
 pulses from either recording. These extra symmetric angular tolerances
 are a diagnostic choice and do not validate the calibration.
+
+### A clock audit prompted by the C1 example
+
+The response and phase tests are finished. The C1 timing
+counterexample raises a **separate guard on the original forecast**.
+At a primary B range of 135 m it places B5 emission before the issue
+time even though the recorded B5 came later. How often does the
+information already available actually require this chronology?
+
+This audit follows all scores and earlier diagnostics. It cannot
+make a biological or prospective claim. Do not change a forecast,
+the sample, matching or the score. Use only the same B and C lists,
+the earlier B1–3 prefix support and assigned P returns. Use no
+angle estimate, no A or B4 anchor on the companion and no B5
+measurement anywhere until the bounds are frozen. Include all
+strong B1–3 matches including those missing an angle. Use the actual
+and three previously fixed delayed comparisons. No additional audio
+windows. This check concerns **when the recording-based prediction
+is issued**, independently of whether B could have responded to A.
+
+For each earlier mark use the previous lower range bound Lᵢ. Transfer
+it to a possible B5 instead of B4 using the same H, speed, movement,
+position and pick allowances. Rearrange the linear inequality before
+looking for B5. Record the **earliest measured primary return**
+possible for a B pulse emitted at or after issue. This threshold
+uses only earlier data in the released products. Keep the weakest
+value across all broad routes and the same two-correct or one
+isolated sensitivities. Use 50 m first, direct paths separately.
+Check that all previous strong counts and candidates agree. Verify
+the threshold independently in moving test scenarios.
+
+Then count strictly earlier **measured** returns on the frozen scored
+cases. Report denominators, dates and exclusions, common-support
+decoys, pulse reuse, separation by the two-train check, and the
+lead relative to cutoff and to the measured cue arrival. Compare
+the minimum with repeating the last gap, median and adjusted time
+before conditioning on a score. Report zero if the lower bound is
+too weak. Count whether the nominal forecast gain survives in the
+sense of forecasting a future observation versus a possibly past
+emission. Never re-score a retrospectively filtered subset as a
+new prediction. A missed exclusion gives no guarantee of a future
+emission. A delayed or misassigned path can invalidate the example.
+No further forecast model, cohort or response search.
