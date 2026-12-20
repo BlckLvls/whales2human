@@ -13,10 +13,16 @@ A failed prediction rules out a particular explanation under particular conditio
 | [T-88 · A late third click predicts another](third-click.md) | The best shared weight could save only 0.14 ms on seven development dates and 0.86 ms on four transfer dates. | Check whether a whole stretch runs late before inferring turn-by-turn following. |
 | [T-18 · Raise the movement forecast after five fast clicks](acceleration.md) | The fixed +25% adjustment improved 26 forecasts and worsened 38 across 64 fast openings. | Fitting the effect across all 376 eligible cases barely changed average error. |
 | [W03 · Similar waves establish a direct path](vertical-order.md) | A high-correlation match exceeded the full array travel time. | Screen assignments against physical bounds before scoring responses. |
+| [T-133 · The clip end predicts a pulse across formats](window-timing.md) | The excess was 12.26 points vs 20 required. The much stronger 120 kHz result did not generalize. | Hide the original length before predicting an ending from a cropped clip. |
+| [T-114 · The other voice helps fill a missing coda](masked.md) | Adding the other rhythms increased full-series error on all three transfer dates. | Test completed calls only against persistence. [#114](https://github.com/DenisSergeevitch/whales2human/pull/114) · @weals-theater |
 | [T-82 · Today’s companion predicts later rhythm](later-repertoire.md) | The early advantage reversed, even in the same unit. | Check repeated short lags against both animals’ histories. |
 | [T-95 · Other whales’ recent feeding buzzes improve a forecast](shared-foraging.md) | Error increased on two of three recipients and overall. | Independent tag clocks and a full minute between donor data and target. |
 | [T02 · Use the latest non-focal opening](latest-gap.md) | The update lost on both May dates. | Repeating the last role-1 gap was more accurate on every date. |
 | [T02 - Follow the other opening](gap-change.md) | Moving halfway toward the other gap change raised error on both dates. | Compare with shrinking the prior change toward zero. |
+| [T01 · Follow the buzz depth](buzz-depth.md) | Error rose by 2.85 m on one day. | Keep the opposite result on the smallest recipient sample. |
+| [T-108 · Another entry predicts an early start](early-entry.md) | Brier error rose on six of seven development dates. Two qualifying transfer entries had uncertain sources. | Fix the horizon on the recipient’s clock and check assignment against timing-only labels. |
+| [T-117 · Another role comes in next](azores-turn.md) | The switch rule lost on nine Caribbean dates and on 21 Azores transitions. | Check pooled roles and long runs before attributing a turn to another animal. |
+| [T-151 · Duration at onset](duration-before-entry.md) | The early opening lost to repeating the last duration on transfer. | Check how much of the previous series was available. |
 | [T02 · A second train splits the beat](sonar-midpoint.md) | The last gap beat the midpoint forecast in Hawaii and all three exploratory Norway comparisons. | Check when that particular pulse could have reached the recipient. |
 
 [Live questions](../current/) · [Experiment log](../../LOG.md) · [Source credits](../../SOURCES.md)
