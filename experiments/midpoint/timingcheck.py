@@ -1,15 +1,11 @@
 """Reopen waveform prefixes for the extremes. Use rational times from Bi directly to B5."""
 
+import json
 import sys
 from fractions import Fraction as Q
 from itertools import combinations, product
 from pathlib import Path
 from statistics import median
-
-import blind
-import prior
-import returntime
-from tally import key, records
 
 
 def direct(a, b5, u, w, h):
@@ -30,6 +26,9 @@ def direct(a, b5, u, w, h):
 
 
 def reopen(root, view, row, original, bands):
+    import blind
+    import prior
+
     name = row["file"]
     stem = name[:-6]
     a, b = (tuple(map(int, row[t].split())) for t in ("a", "b"))
@@ -39,6 +38,13 @@ def reopen(root, view, row, original, bands):
     left = blind.source(root / name)[:, :stop]
     right = blind.source(root / f"{stem}_{companion}.f32")[:, :stop]
     groups = []
+    packet = {
+        "view": view,
+        "B4": b[3],
+        "a": [t - b[3] for t in a],
+        "b": [t - b[3] for t in b[:3] + (target,)],
+        "routes": [],
+    }
     print(view, row["band"], name, b[3], "B5", target, "companion", companion, "cut", stop)
     for marks in (a[:3], b[:3]):
         width = (
@@ -55,6 +61,7 @@ def reopen(root, view, row, original, bands):
             for r in answer.routes:
                 print("ticks", r.times, "strong", r.strong)
         groups.append([r.times for r in answer.routes])
+        packet["routes"].append(sorted([[*(t - b[3] for t in r.times), int(r.strong)] for r in answer.routes]))
         model.clear()
     for h in (0, 50):
         outcomes = [direct(a, b[:3] + (target,), u, w, h) for u, w in product(*groups)]
@@ -65,8 +72,15 @@ def reopen(root, view, row, original, bands):
             assert abs(max(least, -step) - row[f"{tag}_{h}"]) < 1e-7
             print(h, tag, "direct minimum ms", round(float(least), 6), "exact", least)
 
+    return packet
+
 
 def run(folder, view, output):
+    import prior
+    import returntime
+    from tally import key, records
+
+    packets = []
     name = "buoy" if view == "B" else "second"
     original = {key(r): r for r in records(output / f"test-{name}-40-cases.csv")}
     joined = returntime.analysis(output, view)
@@ -84,9 +98,45 @@ def run(folder, view, output):
             continue
         winners = [r for r in real if r["all_50"] > returntime.TOL_MS]
         for row in winners or [max(real, key=lambda r: r["all_50"])]:
-            reopen(folder, view, row, original[key(row)], bands)
+            packet = reopen(folder, view, row, original[key(row)], bands)
+            if winners:
+                packets.append(packet)
+    return packets
+
+
+def arithmetic(packets):
+    for sample in packets:
+        a, b = sample["a"], sample["b"]
+        pairs = list(product(*sample["routes"]))
+        # Peaks are >=120 ticks apart before refinement of at most 28 ticks each.
+        close = [min(abs(x - y) for x, y in product(u[:3], w[:3])) for u, w in pairs]
+        assert all(d <= 56 or d >= 64 for d in close)
+        strong = [d for d, (u, w) in zip(close, pairs) if u[3] and w[3]]
+        print(
+            sample["view"],
+            sample["B4"],
+            "broad pairs",
+            len(pairs),
+            "different peaks",
+            sum(d > 56 for d in close),
+            "strong pairs",
+            len(strong),
+            "different peaks",
+            sum(d > 56 for d in strong),
+        )
+        for h in (0, 50):
+            values = [direct(a, b, u, w, h) for u, w in pairs]
+            print(h, "minimum ms, three / two", *[round(float(min(z) / 100), 6) for z in zip(*values)])
 
 
 if __name__ == "__main__":
-    for letter in sys.argv[3:] or "BC":
-        run(Path(sys.argv[1]) / "S09", letter, Path(sys.argv[2]))
+    path = Path(__file__).with_name("earlier-ticks.json")
+    if len(sys.argv) == 1:
+        arithmetic(json.loads(path.read_text()))
+    else:
+        selected = sys.argv[3:] or "BC"
+        generated = []
+        for letter in selected:
+            generated.extend(run(Path(sys.argv[1]) / "S09", letter, Path(sys.argv[2])))
+        arithmetic(generated)
+        assert generated == [p for p in json.loads(path.read_text()) if p["view"] in selected]
