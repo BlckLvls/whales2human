@@ -1573,3 +1573,24 @@ construction need not fit waveforms or apparent bearings. Compare
 its separation with the earlier angular assumptions before drawing
 any conclusion. An example outside the fitted route model qualifies
 only the robustness of the interpretation. Keep the original counts.
+
+The selected alternatives in [slip.py](midpoint/slip.py) give
+positive waiting times with zero pick error and the original
+primary angle. In C1 this uses a later B route instead of an earlier
+A route. The earlier Q delay proxies are a further warning.
+They range from approximately 23° to 150° for the chosen 98
+substitution and are much more stable on the other three, but
+differ from the implied angles at Q. We have seen these values.
+
+As a last check of the constructed examples, compare the
+implied angles against all nine earlier cross-train combinations
+at each recorder and the smaller P angle at A4/B4. Use the given
+triples and actual measured rather than recentered primary locators
+in the time equations. At a fixed 1440 m/s and the same rounded
+station spacing, with zero pick error and up to 50 m of independent
+extra path, look for stationary examples within **30° on either
+side** of every such proxy, including a possible change of the
+last primary path excess. Report an example by direct verification,
+an analytic incompatibility, or unresolved. No further selection of
+pulses from either recording. These extra symmetric angular tolerances
+are a diagnostic choice and do not validate the calibration.
