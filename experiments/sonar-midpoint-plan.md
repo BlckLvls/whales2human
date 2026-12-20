@@ -1282,3 +1282,66 @@ A later check of related public work identified several distinctions.
   incoming and outgoing pulses and pre-cue movement in new encounters.
   There are no further selections or changes to the forecasts on
   these views.
+
+### Audit the outcome conditioning of the four examples
+
+The [full prefix check](midpoint/README.md#does-the-forecast-need-any-later-sound)
+passed at b2803d5 for 466 training and 1,889 test cases. No forecast
+input changed on removing all post-cutoff marks. Five more recordings
+ended too early. This makes a residual selection problem particularly
+clear. The 73 B4 prefix checks above still started from **scored**
+returns. The complete-band requirement used whole-slice geometry and
+a travel gate intended as a practical screen. In particular an extra
+50 m on just one path can itself move a pulse outside that search.
+
+Remove this conditioning as an audit, strictly exploratory after all
+scores and the four examples. Preserve the decision, score tables,
+data and thresholds. No more pressure samples, no new dates, no
+tuning or selection on gains. Use both existing orientations B and C
+separately. Count every single-cue opportunity still active at the
+cutoff and recorded through issue. This should leave 527 and 693,
+including all unresolved targets and the 4 and 6 processing misses.
+Keep the missing B channel on December 3 as unavailable. Do not read
+the score tables, the timing decisions or the B5 assignments into
+this analysis. Join their IDs only after computing the diagnostics.
+
+- Regenerate each eligible prediction from pressure through issue
+  with the 50 ms mark buffer stripped. Only use complete half-second
+  waveform blocks ending by **cutoff** for the companion reconstruction.
+  Use the last whole-second station spacing at or before each primary
+  B mark, rounded down to tens of metres, and account for the bin width
+  and station motion since that second. Keep only relative distance
+  bands. With the same speed, motion, position and pick budgets and
+  H = 50 m, search both sides up to at least
+  (upper spacing + 2ρ + 2uε + H)/(c₀−u) + 2ε,
+  rounded up to milliseconds. Use the maximum over the marks in the
+  history. Abstain if any part of the search including the peak and
+  filter margins is unavailable.
+- Use the smaller primary angle from the two edge trees less 30°
+  (floor zero). Demand at least one strong independent B4 route.
+  Keep every broad endpoint as well as any original-detector
+  four-mark matches computed on prefixes alone. Apply the same phase
+  bound, retaining the least favorable result. Keep direct paths and
+  no angle reduction as a sensitivity using this same wider support.
+  Count crossings of half among early cues and of three quarters
+  among all cues. Report coverage, days, exclusions, pulse reuse
+  and how many previously reported cases survive.
+- B4 often cannot have reached the second receiver yet. Separately,
+  **do not seek B4 there**. Seek B1–B3 with the same independent
+  waveform, direction, drift and strength requirements. For each
+  broad route propagate each earlier minimum range to B4 by allowing
+  the full primary path excess, maximum movement of the recipient
+  and primary recorder and both pick errors. Take the strongest
+  valid lower bound per route and the weakest across routes. Also
+  try discarding the strongest of three on each route. As a further
+  challenge, retain even individual waveform matches without any
+  agreement across the three, assuming just one correct secondary
+  match among them. No B5 needed anywhere in this procedure.
+- Use the existing backward companion shifts of 7.311, 17.073 and
+  29.917 s as decoys. Apply the same travel and waveform gates with
+  offsets relative to the shifted anchors. Report matched coverage,
+  strong routes and flags. Do not invent a tail probability. A
+  convincing timing match or conditional crossing does not establish
+  the correct source or validate the bearing. Check the motion
+  extension independently and preserve failures. This audit can
+  remove an outcome filter, never supply independent replication.
