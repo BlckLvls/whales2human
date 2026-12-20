@@ -965,3 +965,25 @@ conditions are necessary for direct paths given the speed limits
 (up to tick resolution). They omit the angular, waveform, acceleration
 and three-dimensional consistency tests. A feasible assignment need
 not come from any physically realizable trajectory.
+
+### Geometry of the rival clock
+
+The joint solve at b75b751 retained the original nine packets at all
+three error budgets. It also admitted nonnegative complete chronologies
+in 4, 5 and 9 cases respectively. The selected 3 ms solution for row
+78 uses Rec-C ticks 8073324 and 8075324. Its first tick is 240.23 ms
+**before** the Rec-B cue. Every broad Rec-D waveform route places
+that cue ≥317.99 ms after Rec-B. These imply a difference exceeding
+the 424 ms Rec-C to D allowance, even with pick error. A clock
+solution alone need not describe a sound path.
+
+For this one case, give each Rec-C core pulse the benefit of every
+broad assignment at the extra stations. At Rec-A include the original
+and all independent A4 and B5 routes. At Rec-D only A4 has support.
+Expand each collection to its full timing interval, independently at
+each pulse. Check compatibility with the fixed Rec-C to A and Rec-C
+to D limits at ±0.25, 1 and 3 ms. Count feasible full histories of
+either sign in the sense of existence, without claiming that all marks
+in an interval were observed. This is conditional on the other trains
+being real and correctly associated. Keep it separate from the
+independent, unconditioned searches. No new forecast or fresh test.
