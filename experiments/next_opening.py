@@ -196,7 +196,7 @@ def movement(root, tag, day):
     return before
 
 
-def collect(root, tags, details):
+def collect(root, tags, details, acoustic_only=False):
     calls = list(annotations(root, tags))
     flagged = disputed(calls)
     groups = defaultdict(list)
@@ -205,7 +205,7 @@ def collect(root, tags, details):
     print("views", len(calls), "double-claimed focal rows", len(flagged))
     rows, overlaps = [], []
     for tag, day in tags.items():
-        before = movement(root, tag, day) if not day.startswith("2018") else None
+        before = None if acoustic_only or day.startswith("2018") else movement(root, tag, day)
         counts = Counter()
         for rec in sorted(r for r in groups if r.startswith(tag)):
             group = sorted(groups[rec], key=lambda c: (c.start, c.row))
@@ -230,7 +230,8 @@ def collect(root, tags, details):
                 counts["issued"] += 1
                 counts[status] += 1
                 if details:
-                    print("issue", rec, own[-1].row, a.row, b.row if b else "-", status)
+                    print("issue", rec, own[-1].row, a.row, b.row if b else "-",
+                          "long" if a.long else "short", status)
                 if status in ("scored", "overlap"):
                     motion = before(a.start) if before else ()
                     target = rows if status == "scored" else overlaps
@@ -302,7 +303,7 @@ def report(train, test=None, motion=False, details=False, checks=False):
         return
     x, y, days = inputs(train + test if holdout else train, motion)
     pred, scores, slopes = evaluate(x, y, days, holdout)
-    for day in [*sorted(scores), "equal dates"]:
+    for day in [*sorted(scores), "pooled counts, equal-date scores"]:
         group = [r for r in rows if r.day == day] if day in scores else rows
         short = [r.response.long for r in group if not r.cue.long]
         long = [r.response.long for r in group if r.cue.long]
@@ -314,6 +315,8 @@ def report(train, test=None, motion=False, details=False, checks=False):
     print("standardized cue slopes", {k: round(float(v), 6) for k, v in slopes.items()})
     errors = (pred >= .5) != y[-len(rows):, None]
     print("classification errors at 0.5", errors.sum(axis=0).tolist(), "of", len(rows))
+    print("correct if always repeating", sum(r.previous.long == r.response.long for r in rows),
+          "if always copying", sum(r.cue.long == r.response.long for r in rows))
     if details:
         print("prediction recording prior cue return prior_long cue_long return_long "
               "lead_ms history_p plus_p history_miss plus_miss")
@@ -378,13 +381,17 @@ if __name__ == "__main__":
     parser.add_argument("--transfer", action="store_true")
     parser.add_argument("--details", action="store_true")
     parser.add_argument("--checks", action="store_true", help="challenge overlap and source decisions")
+    parser.add_argument("--acoustic-only", action="store_true", help="skip S06 motion measurements")
     args = parser.parse_args()
-    dev, extra = collect(args.root, DEV, args.details and not args.transfer)
-    test, more = collect(args.root, TEST, args.details) if args.transfer else (None, [])
+    dev, extra = collect(args.root, DEV, args.details and not args.transfer, args.acoustic_only)
+    test, more = (None, [])
+    if args.transfer:
+        test, more = collect(args.root, TEST, args.details, args.acoustic_only)
     report(dev, test, details=args.details)
-    with_motion = [r for r in dev if r.motion]
-    test_motion = None if test is None else [r for r in test if r.motion]
-    report(with_motion, test_motion, motion=True, details=args.details)
+    if not args.acoustic_only:
+        with_motion = [r for r in dev if r.motion]
+        test_motion = None if test is None else [r for r in test if r.motion]
+        report(with_motion, test_motion, motion=True, details=args.details)
     if args.checks:
         print("Include separable overlaps")
         report(dev + extra, test + more if args.transfer else None, checks=True, details=args.details)

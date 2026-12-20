@@ -111,3 +111,14 @@ to nine places. Keep that failed forecast and the original cutoffs.
    38. Abstain on these entire files. No imputation. Keep the remaining
    13 May files, sw103a and the original split. The transfer outcomes
    have yet to be scored.
+
+## Transfer lock
+
+[Development challenges](https://github.com/BlckLvls/whales2human/commit/19ee4754662e234dded087f7ab104f1293f7dad1)
+did not rescue the rule. Including 95 separable overlaps gave 192
+returns, 5/29 following and Brier 0.067983 → 0.068790. Removing short
+leads and possible copies left 94, 4/22 and 0.076917 → 0.077848.
+Keep both checks secondary. Apply the frozen rule and both checks once
+to the three reserved dates, plus the May contrast check. Use
+`--transfer --checks --details`. The acoustic model uses all 97 primary
+training rows. The movement model can only be tested on sw103a.
