@@ -1103,3 +1103,39 @@ cutoff with recording through issue, giving every such late case
 the benefit of the doubt as unresolved. Keep the offline result
 separate. These post-score checks probe the sensitivity of the
 negative result. They are not new predictions or independent tests.
+
+### A different check on the two-omission rival
+
+The fixed rule still loses to repeating the last gap after any single
+day is left out, even giving unresolved returns the most favorable
+times in Norway. The all-magnitudes claim is more fragile. On the
+main station it can break after dropping a date or counting late
+forecasts. A single misassigned return in a sparse day could suffice
+at the fixed correction if all unresolved cases favor it. The other
+two samples would need at least two changes. The released residuals
+and artificial enumerations reproduce the arithmetic.
+
+The two omissions on packet 78 permit a positive timing assignment
+on Rec-C. Does that make a causal reply possible? This is exploratory.
+We know all outcomes, local angles and alternative assignments. Use
+the large angle between the paths **at Rec-B alone**, and a lower
+range bound from Rec-A's time for the target alone. Test the original
+match and the entire envelope of independent broad routes. Do not
+use Rec-C, Rec-D, the Rec-A cue, or continuity of the 48 surrounding
+pulses for this check. Keep 3 ms pick error, speeds 10 and 15 m/s,
+sound speeds 1440–1510 m/s and the existing position budgets. Report
+the minimum required angle and largest tolerable delay, not a fitted
+cutoff. Consider direct propagation and excess paths up to 50 m.
+Angles must be between source directions in a common frame. Unknown
+rotation, an incorrect regular array model or a reflection can change
+their interpretation.
+
+Also try with only the four preceding target-train pulses on Rec-A,
+the Rec-B anchor and the cue. Can we bound the earliest feasible
+response without using the assigned return to set this limit? Use
+all independent B4 routes, plus the paired original, and report how
+the limit changes under orientation, timing and path uncertainty.
+The assignments are retrospective even if the inequality only uses
+earlier events. Preserve the two-omission time fit and the failed
+joint waveform tests whatever happens. No new data, forecast, search
+for clicks or change in the interpretation of the ambiguous identities.
