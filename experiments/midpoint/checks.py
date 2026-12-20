@@ -7,7 +7,7 @@ import numpy as np
 
 from analysis import predictions
 from predict import evaluate
-from reach import ceiling, conservative, refined
+from reach import ceiling, conservative, lower_phase, refined
 from signals import Mark, RATE, Recording, paths
 
 
@@ -121,3 +121,13 @@ def check():
     imposed(.42)
     print("Both imposed corrections recovered. Prefix and blocking checks passed.")
     propagation()
+    # Extremal subsonic motions and adverse opposing errors on adjacent ticks.
+    rng = np.random.default_rng(790)
+    for e in (.00025, .001, .003):
+        p = rng.uniform(.35, 1.2, (10000, 3))
+        gaps = p*(1400-15)/(1400+10)-2*e
+        heard = rng.uniform(.01, 1.8, len(gaps))
+        obs = heard*(1400+15)/(1400-10)+2*e
+        phases = [lower_phase(t, g, e) for t, g in zip(obs, np.median(gaps, axis=1))]
+        assert np.allclose(phases, heard/np.median(p, axis=1))
+    print("Listener bound at the extreme of each error budget passed.")

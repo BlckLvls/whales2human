@@ -668,3 +668,21 @@ and the Jan 2 example date in F01. That leaves only Dec 22 and Jan 4.
 [PR 68](https://github.com/DenisSergeevitch/whales2human/pull/68)
 begins at 480 s on the development deployment, after our 180–420 s.
 Unspecified F01 windows could still overlap any of these observations.
+
+### Negative contexts and timing checks before Norway transfer
+
+The Dec 19 annotation task could not check stable endpoints in its
+two killer-whale-marked intervals. On six other days use the
+[fixed context windows](midpoint/check-windows.csv), 120 to 300 s
+on Rec-B each. Four reports of killer-whale clicks with no sperm whale
+mentioned, and two quiet or mechanical-noise reports. Count detected
+and corroborated marks, stable endpoints and otherwise scoreable
+pairs with the identical detector. Do not pool these windows with the
+forecast sample. These field notes cannot establish true species
+absence or a false positive rate. No replacement if Rec-B is incomplete.
+
+Retain all pressure scores in the given schedules. Examine how the
+answer changes when one date or the largest contributor is removed.
+An additional synthetic check exercises the extreme movement and timing
+bounds. It changes no forecast. The input correction for four IPI cells
+has no effect on either pressure detector.

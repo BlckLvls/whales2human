@@ -156,6 +156,13 @@ def describe(cases, model=None):
                  "2017-09-17", "2017-09-18", "2017-10-02", "2017-10-25", "2017-10-28",
                  "2017-11-07", "2017-12-01"}
         show("excluding F01/#55/#74 dates", [c for c in scored if c.rec.day not in prior])
+    if scored[0].rec.source == "buoy" and scored[0].rec.day != "2023-12-29":
+        prior = ("2023-11-30", "2023-12-01", "2023-12-03", "2023-12-07", "2023-12-11--22",
+                 "2023-12-14", "2023-12-15--23", "2023-12-24", "2023-12-28", "2024-01-01",
+                 "2024-01-08", "2024-01-11")
+        show("excluding overlapping windows", [c for c in scored if not
+             (c.rec.name.startswith(prior) and "_120_" in c.rec.name)])
+        show("strict date screen", [c for c in scored if c.rec.day in ("2023-12-22", "2024-01-04")])
     for k in (0, .5, 1, 2):
         def injected(c):
             err = c.outcome - c.b.period + k*c.correction
