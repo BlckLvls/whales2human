@@ -1864,3 +1864,34 @@ tests regular clicking on tagged pairs in minute totals. None is
 an independent listener-clock test of the individual sonar forecast.
 We read descriptions and the hash manifest only, without running
 any PR code or changing any score.
+
+### Do the earlier timestamps matter for the last-gap comparison?
+
+All primary outcomes and the target-only stress above are known.
+A return can itself serve as a history mark in a later forecast.
+Holding all earlier times fixed grants the last gap a precision
+that the target need not have. We will check the logical limit of
+that conclusion, without another fit, score selection or change to
+sample membership. This is a post hoc sensitivity analysis.
+
+Keep the scored rows, file and peak identities, weights, two named
+forecasts and their forms fixed. Move **each timestamp**, in the
+histories as well as the return, by up to the same 3 ms either way.
+Recompute P, L and d. Compare P+d to L, using the original signed
+absolute-error savings. First give every row its most favorable
+continuous shifts separately. A negative upper bound rules out
+a reversal even with shared timestamps. Check the bound against
+an independent calculation. Report the smallest radius at which
+this relaxation would permit a tie if within 3 ms.
+
+Where that relaxation is inconclusive, try to construct changes
+on the original sample grid with *one* displacement per mark per
+window, preserving order among those marks, stable histories,
+the phase and lag-range filters, file boundaries and a return after
+issue but by 1.5P on every scored row. Require a direct check of
+any reversal, including by group. A failure to find one is not
+a proof of impossibility. This treats timing of the selected marks
+only. Feature attribution, the pool of rival histories, unscored
+cases and waveform detection are held outside the exercise. No
+configuration estimates actual pick errors or replaces a score.
+Use the existing S08 and S09 replay and no new recordings.
