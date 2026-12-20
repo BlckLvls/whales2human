@@ -102,3 +102,17 @@ python3 -I experiments/rhythm_roll.py "$D" --transfer --details
 
 Independently reconstruct the primary selections and scores. Freeze all
 choices before reading the reserved outcomes.
+
+## Implementation record
+
+A parallel implementation followed the committed plan using integer
+ticks and an augmented least-squares solver. Its initial development
+tally arrived during implementation of the replay, before any reserved
+sensor access. It found 177 cases and date MAE 20.477159° → 20.684352°.
+Keep the planned rule, including equal weight for a date with one case.
+Apply spacing after checking past coverage and pitch, before future
+coverage. Check all available marks on the selected tag for competition
+regardless of REC. Use a fresh generator with the stated seed per stage.
+The [concurrent roll study](https://github.com/DenisSergeevitch/whales2human/pull/31)
+tests slow openings against a binary threshold. Our predictor compares
+two calls after normalizing away uniform changes in speed.
