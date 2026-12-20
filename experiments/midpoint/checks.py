@@ -129,10 +129,152 @@ def propagation():
     print("50,000 static and 2,000 perturbed geometries passed,", finite, "finite perturbed caps")
 
 
+def ray(source, sensor, velocity, c):
+    # Time to hit moving sensor from its position at emission.
+    diff = sensor - source
+    a = c * c - np.sum(velocity * velocity, axis=1)
+    b = np.sum(diff * velocity, axis=1)
+    q = np.sum(diff * diff, axis=1)
+    return (b + np.sqrt(b * b + a * q)) / a
+
+
+def opposing():
+    """Intersect expanding wavefronts with moving points and optional surface images."""
+    u, v, c0, seed = 10.0, 15.0, 1400.0, 602
+    rng = np.random.default_rng(seed)
+    N = 100000
+
+    def object_velocity(speed):
+        phase = rng.uniform(-np.pi, np.pi, N)
+        return np.stack([speed * np.cos(phase), speed * np.sin(phase), np.zeros(N)], axis=-1)
+
+    def point(depth):
+        pts = rng.uniform(-1500, 1500, (N, 3))
+        pts[:, 2] = -rng.uniform(0.01, depth, N)
+        return pts
+
+    x = point(2200)
+    y = point(2200)
+    V = object_velocity(v)
+    delta = rng.uniform(-1, 1, N)
+    c = rng.uniform(c0, 1600, N)
+    d = np.linalg.norm(x - y, axis=1)
+    e = 0.003
+    delay = ray(x, y - V * delta[:, None], V, c) - delta
+    m_neg = np.full(N, -np.inf)
+    m_pos = m_neg.copy()
+    for _ in range(3):
+        p = point(25)
+        U = object_velocity(u)
+        pa = p.copy()
+        pt = p.copy()
+        pa[:, 2] *= rng.choice([-1, 1], N)
+        pt[:, 2] *= rng.choice([-1, 1], N)
+        tA = ray(x, pa, U, c)
+        tT = delta + ray(y, pt + U * delta[:, None], U, c)
+        observed = tT - tA + rng.choice([-2 * e, 2 * e], N)
+        neg = (-observed - 2 * e) * (c0 - u) - 50
+        pos = (observed - 2 * e) * (c0 - u) - 50
+        m_neg = np.maximum(m_neg, neg)
+        m_pos = np.maximum(m_pos, pos)
+    assert np.all((m_neg <= 0) | (d - c * delta >= m_neg))
+    assert np.all((m_pos <= 0) | (d + c * delta >= m_pos))
+    assert np.all((m_neg <= 0) | (delay >= m_neg / (c0 + v)))
+    signs = (m_neg > 0) & (m_pos > 0)
+    assert signs.sum() > 1000
+    assert np.all(2 * d[signs] >= m_neg[signs] + m_pos[signs])
+    print("synthetic cases, opposite-order exclusions:", N, int(signs.sum()))
+
+
+def envelope():
+    """Compare exact sweeping and greedy corruption with direct enumeration."""
+    from bounds import Trial, fragility, pieces, worst
+    from fractions import Fraction
+    from itertools import product
+    from random import Random
+
+    rng = Random(412)
+    for _ in range(125):
+        days = {
+            day: [
+                Trial(rng.choice([None, 0, 1, -2, 4]), rng.randint(-3, 3), rng.randint(-3, 3)) for _ in range(n)
+            ]
+            for day, n in enumerate([1, 2, 4])
+        }
+        days[1][0] = Trial(0, 0, 0)
+
+        def mean(values):
+            return sum(values, Fraction()) / len(values)
+
+        ends = {0, 1}
+        for block in days.values():
+            for e, later, d in block:
+                if d:
+                    ends.add(max(0, Fraction(later if e is None else e, d)))
+
+        def at(t):
+            return (
+                mean(
+                    [
+                        mean(
+                            [
+                                abs(t * d - later) if e is None else abs(e - later) - abs(e - t * d)
+                                for e, later, d in block
+                            ]
+                        )
+                        for block in days.values()
+                    ]
+                )
+                / 20
+            )
+
+        expected = max(map(at, ends)) if at(max(ends) + 1) <= at(max(ends)) else float("inf")
+        assert worst(pieces(days), 1) == expected
+        n = 7
+        for flags in product([False, True], repeat=n):
+            if sum(flags) >= n:
+                continue
+            use = iter(flags)
+            gain = mean(
+                [
+                    mean(
+                        [
+                            abs(d - later) if next(use) or e is None else abs(e - later) - abs(e - d)
+                            for e, later, d in block
+                        ]
+                    )
+                    for block in days.values()
+                ]
+            )
+            if gain >= 0:
+                n = min(n, sum(flags))
+        assert fragility(days, 1) == (at(1), n)
+    print("125 exact envelopes and minimum target counts reproduced by enumeration.")
+
+
+def assignments():
+    import assign
+
+    tracks = [(np.array([0.0]), 0, {}), (np.array([1.0]), 0, {})]
+    assert assign.solve(tracks, np.array([1.0]), 3, 0.25, 1) is None
+    peaks = np.array([0.0, 1.0, 2.0])
+    q = assign.solve(tracks, peaks, 3, 0.25, 0)[3]
+    assert isclose(q[1] - q[0], 2.5)
+    # Force A onto a later peak. No positive gap is possible.
+    limits = {0.0: (2.0, 2.0), 1.0: (0.0, 1.0)}
+    assert assign.solve(tracks, peaks, 3, 0.25, 1, limits) is None
+    q = assign.solve(tracks, peaks, 3, 0.25, 0, limits)[3]
+    assert isclose(q[1] - q[0], -0.5)
+    print("Assignment uniqueness, gating and latest possible time passed.")
+
+
 def check():
     import flexible
 
     flexible.verify()
+    envelope()
+    assignments()
+    opposing()
     assert clocks(10) == [40, 37.5, 38.5, 0]
     assert clocks(15) == [60, 56.5, 57.5, 0]
     imposed(0.18)

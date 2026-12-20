@@ -1,107 +1,263 @@
-"""Post-score bounds, in ms, using integer locators and exact rational day weights."""
+"""Check the absolute-error inequalities without audio or third-party packages.
 
+No argument reads scores.csv. With a results directory, rebuild it from the
+original sample numbers, check every value and repeat the calculations.
+"""
+
+import argparse
 import csv
 import sys
 from collections import defaultdict
 from fractions import Fraction
 from pathlib import Path
 from statistics import median
+from typing import NamedTuple
+
+SETS = {
+    "H": ("test-array", 500),
+    "B": ("test-buoy-40", 100),
+    "C": ("test-second-40", 100),
+    "X": ("extension-buoy-40", 100),
+}
+HEADER = ["set", "day", "status", "return_minus_P", "last_minus_P", "twenty_d"]
 
 
-def mean(days):
-    return sum(Fraction(sum(v),len(v)) for v in days.values())/len(days)
+class Trial(NamedTuple):
+    """All three distances in twentieths of a sample. No timestamps or source labels."""
+
+    e: int | None  # return minus median, or unknown
+    last: int  # last gap minus median
+    d: int  # original shift
+
+
+def extract(folder):
+    for key, (name, rate) in SETS.items():
+        batch = []
+        with (folder / (name + "-cases.csv")).open() as f:
+            for r in csv.DictReader(f):
+                status = r["status"]
+                if status == "before_cut":
+                    continue
+                b = list(map(int, r["b"].split()))
+                a = int(r["a"].split()[-1]) - b[-1]
+                p = median([y - x for x, y in zip(b, b[1:])])
+                end = (60 if key == "H" else 180) * 1000 * rate
+                if 4 * b[-1] + 3 * p + 200 * rate > 4 * end:
+                    assert status == "edge"
+                    continue
+                assert abs(float(r["issue_s"]) * 1000 * rate - (b[-1] + 0.75 * p + 50 * rate)) < 1e-6
+                d = 2 * a - p
+                last = b[-1] - b[-2]
+                for field, val in (
+                    ("median", p),
+                    ("adjusted", p + d / 20),
+                    ("last", last),
+                    ("opposite", p - d / 20),
+                    ("last_plus", last + d / 20),
+                ):
+                    assert abs(float(r[field + "_ms"]) * rate - val) < 1e-6
+                e = int(r["next"]) - b[-1] - p if status == "scored" else ""
+                batch.append([key, r["day"], status, str(e), str(last - p), str(d)])
+        yield from sorted(batch)
+
+
+def grouped(rows, key, include_buffer=False):
+    days = defaultdict(list)
+    for sample, day, status, e, last, d in rows:
+        if sample != key or (status == "in_buffer" and not include_buffer):
+            continue
+        assert (status == "scored") == bool(e)
+        days[day].append(Trial(20 * int(e) if e else None, 20 * int(last), int(d)))
+    return dict(days)
+
+
+def weighted(days, scale):
+    for day, group in days.items():
+        weight = Fraction(1, 20 * scale * len(days) * len(group))
+        for trial in group:
+            yield trial, weight
+
+
+def observed(days):
+    """Dates without scored decisions do not enter the observed-only estimand."""
+    return {k: g for k, v in days.items() if (g := [r for r in v if r.e is not None])}
+
+
+def measured(days, scale):
+    scored = observed(days)
+    base = alt = latest = Fraction()
+    wins = n = 0
+    for (e, last, d), w in weighted(scored, scale):
+        base += w * abs(e)
+        alt += w * abs(e - d)
+        latest += w * abs(e - last)
+        wins += abs(e - d) < abs(e)
+        n += 1
+    print(
+        f"  {wins}/{n} wins, {len(scored)} dates. Median, corrected, latest MAE ms",
+        *(f"{float(x):.6f}" for x in (base, alt, latest)),
+    )
 
 
 def worst(parts, scale):
-    """Worst MAE gain over latest for any t>=0. Integrate the exact slope, never fit a forecast."""
+    """Largest possible saving over latest, t >= 0. Integrate the exact slope."""
     changes = defaultdict(Fraction)
     slope = value = Fraction()
-    for batch in parts.values():
-        w = Fraction(1,20*scale*len(parts)*len(batch))
-        for offset,delta,constant,side in batch:
-            # constant + side*abs(offset - t*delta), with side +1 for unresolved.
-            value += w*(constant + side*abs(offset))
-            s = abs(delta) if offset==0 else (-delta if offset>0 else delta)
-            slope += w*side*s
-            if offset*delta>0:
-                changes[Fraction(offset,delta)] += 2*w*side*abs(delta)
-    upper,previous = value,0
-    for knot,change in sorted(changes.items()):
-        value += slope*(knot-previous)
-        upper = max(upper,value)
+    for (offset, delta, constant, side), w in weighted(parts, scale):
+        # constant + side*abs(offset - t*delta), with side +1 for unresolved.
+        value += w * (constant + side * abs(offset))
+        s = abs(delta) if offset == 0 else (-delta if offset > 0 else delta)
+        slope += w * side * s
+        if offset * delta > 0:
+            changes[Fraction(offset, delta)] += 2 * w * side * abs(delta)
+    upper, previous = value, 0
+    for knot, change in sorted(changes.items()):
+        value += slope * (knot - previous)
+        upper = max(upper, value)
         slope += change
         previous = knot
-    return float("inf") if slope>0 else upper
+    return float("inf") if slope > 0 else upper
 
 
-def limits(rows, scale, sign, baseline="median"):
-    parts = defaultdict(list)
-    sums = [defaultdict(list) for _ in range(13)]
-    for r in rows:
-        if (r["status"] in ("before_cut","in_buffer")
-                or float(r["issue_s"]) > (60 if scale==500 else 180)):
-            continue
-        b = list(map(int,r["b"].split()))
-        a = int(r["a"].split()[-1])-b[-1]
-        p = median([y-x for x,y in zip(b,b[1:])])
-        # Work in twentieths of a sample through aggregation, including median/phase ties.
-        d = sign*(2*a-p)
-        last = (b[-1]-b[-2])*20
-        regular = 20*p
-        base = regular if baseline=="median" else last
-        alt = base+d
-        col_name = "last_plus_ms" if baseline=="last" else ("adjusted_ms" if sign>0 else "opposite_ms")
-        assert abs(alt/(20*scale)-float(r[col_name]))<1e-7
-        day = r["day"]
-        if r["status"]=="scored":
-            y = 20*(int(r["next"])-b[-1])
-            e = y-base
-            parts[day].append((e,d,abs(y-last),-1))
-            gain = abs(e)-abs(e-d)
-            # Right derivative at 0, left derivative at 1.
-            s0 = -abs(d) if not e else (d if e>0 else -d)
-            s1 = abs(d) if e==d else (d if e>d else -d)
-            for col,v in zip(sums[:5],(gain,s0,s1,abs(e),abs(y-last))):
-                col[day].append(v)
-            best = worst_value = abs(y-last)-abs(y-alt)
-            value = abs(y-last)-abs(e)
-            asymptote = abs(y-last)+(e if d>0 else -e) if d else value
-            lines = (value,s0,worst_value-s1,s1,asymptote,-abs(d))
+def pieces(days, sign=1, from_last=False):
+    result = defaultdict(list)
+    for day, group in days.items():
+        for e, last, d in group:
+            base = last if from_last else 0
+            if e is None:
+                result[day].append((last - base, sign * d, 0, 1))
+            else:
+                result[day].append((e - base, sign * d, abs(e - last), -1))
+    return dict(result)
+
+
+def limits(days, scale, sign=1, from_last=False):
+    # Concave observed gain relative to the forecast at t=0. Include ties in the derivatives.
+    g = h = k = mae = recent = Fraction()
+    for (e, last, d), w in weighted(observed(days), scale):
+        recent += w * abs(e - last)
+        if from_last:
+            e -= last
+        d *= sign
+        mae += w * abs(e)
+        g += w * (abs(e) - abs(e - d))
+        h += w * (-abs(d) if not e else (d if e > 0 else -d))
+        k += w * (abs(d) if e == d else (d if e > d else -d))
+    assert h >= g >= k
+    upper = 0 if h <= 0 else (h * (g - k) / (h - k) if k <= 0 else mae)
+    upper = min(upper, mae)
+    # With missing outcomes compare against repeating the last gap, even at t=0.
+    parts = pieces(days, sign, from_last)
+    lo = hi = Fraction()
+    support = [Fraction() for _ in range(6)]
+    for (e, d, c, side), w in weighted(parts, scale):
+        hi += w * (c + side * abs(e - d))
+        lo += w * (c - abs(e - d))
+        # Three global supporting lines (intercept, slope) also give a loose cross-check.
+        if side == 1:
+            lines = (abs(e), abs(d)) * 3
         else:
-            best = abs(last-alt)
-            worst_value = -best
-            parts[day].append((last-base,d,0,1))
-            lines = (abs(last-base),abs(d))*3
-        for col,v in zip(sums[7:],lines):
-            col[day].append(v)
-        sums[5][day].append(worst_value)
-        sums[6][day].append(best)
-    agg = [mean(v)/(20*scale) for v in sums]
-    g,h,k,mae,recent,lo,hi = agg[:7]
-    assert h>=g>=k
-    upper = 0 if h<=0 else (h*(g-k)/(h-k) if k<=0 else mae)
-    # The constant cap from a nonnegative error is always available.
-    upper = min(upper,mae)
-    values = (g,h,k,upper,mae-upper,recent,lo,hi)
-    # Each pair (intercept, slope) bounds savings over the latest gap for t >= 0.
-    # Mix a rising and a falling line to get a constant bound without choosing t.
-    lines = list(zip(agg[7::2],agg[8::2]))
-    constants = [a for a,b in lines if b<=0]
-    constants += [(b*f-j*a)/(b-j) for a,b in lines for f,j in lines if b>0>j]
-    cap = min(constants,default=float("inf"))
-    exact = worst(parts,scale)
-    assert hi<=exact<=cap
-    print(baseline,sign,len(sums[6]),*(f"{float(v):+.6f}" for v in values))
-    print("  lines",[(round(float(a),6),round(float(b),6)) for a,b in lines],
-          "vs last, unresolved included: cap and exact supremum",f"{float(cap):+.6f}", f"{float(exact):+.9f}")
+            s0 = -abs(d) if not e else (d if e > 0 else -d)
+            s1 = abs(d) if e == d else (d if e > d else -d)
+            asymptote = c + (e if d > 0 else -e) if d else c - abs(e)
+            lines = (c - abs(e), s0, c - abs(e - d) - s1, s1, asymptote, -abs(d))
+        for i, v in enumerate(lines):
+            support[i] += w * v
+    lines = list(zip(support[::2], support[1::2]))
+    constants = [a for a, b in lines if b <= 0]
+    constants += [(b * f - j * a) / (b - j) for a, b in lines for f, j in lines if b > 0 > j]
+    cap = min(constants, default=float("inf"))
+    exact = worst(parts, scale)
+    assert lo <= hi <= exact <= cap
+    print(
+        "last" if from_last else "median",
+        sign,
+        len(days),
+        *(f"{float(v):+.6f}" for v in (g, h, k, upper, mae - upper, recent, lo, hi)),
+    )
+    print(
+        "  lines",
+        [(round(float(a), 6), round(float(b), 6)) for a, b in lines],
+        "vs last, unresolved included: cap and exact supremum",
+        f"{float(cap):+.6f}",
+        f"{float(exact):+.9f}",
+    )
+    return g, h, k, upper, lo, hi, exact
 
 
-if __name__=="__main__":
-    folder = Path(sys.argv[1])
-    for dataset,unit in [("test-array",500),("test-buoy-40",100),("test-second-40",100),("extension-buoy-40",100)]:
-        with (folder/(dataset+"-cases.csv")).open() as f:
-            rows = list(csv.DictReader(f))
-        print(dataset,"base, sign, issued days, gain, slopes 0/1, gain cap, MAE floor, last MAE, bounds vs last")
-        for sign in (1,-1):
-            limits(rows,unit,sign)
-        limits(rows,unit,1,"last")
+def fragility(days, scale):
+    """Fixed original rule. Favorable missing outcomes, then replace the most influential targets."""
+    changes = []
+    current = Fraction()
+    for (e, last, d), w in weighted(days, scale):
+        best = w * abs(last - d)
+        if e is None:
+            current += best
+        else:
+            actual = w * (abs(e - last) - abs(e - d))
+            current += actual
+            changes.append(best - actual)
+    assert min(changes) >= 0
+    before = current
+    for i, increment in enumerate(sorted(changes, reverse=True)):
+        if current >= 0:
+            return before, i
+        current += increment
+    assert current >= 0
+    return before, len(changes)
+
+
+def stress(days, scale):
+    fixed, n = fragility(days, scale)
+    upper = worst(pieces(days), scale)
+    print(
+        f"  n={sum(map(len, days.values()))} upper at 1 {float(fixed):+.6f} ms,"
+        f" any nonnegative {float(upper):+.6f} ms, target replacements to reach zero at 1: {n}"
+    )
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("folder", nargs="?", type=Path)
+    p.add_argument("--emit", action="store_true", help="write derived residuals to stdout and exit")
+    args = p.parse_args()
+    if args.emit:
+        if not args.folder:
+            p.error("Provide a directory containing the four case tables")
+        writer = csv.writer(sys.stdout, lineterminator="\n")
+        writer.writerow(HEADER)
+        writer.writerows(extract(args.folder))
+        return
+    with Path(__file__).with_name("scores.csv").open() as f:
+        read = csv.reader(f)
+        assert next(read) == HEADER
+        rows = list(read)
+    if args.folder:
+        if list(extract(args.folder)) != rows:
+            raise ValueError("Case tables differ from scores.csv")
+        print("All residuals match the sample locators.")
+    for key, (name, scale) in SETS.items():
+        days = grouped(rows, key)
+        print(name, "base, sign, issued days, gain, slopes 0/1, gain cap, MAE floor, last MAE, bounds vs last")
+        measured(days, scale)
+        g, h, k, upper, lo, hi, exact = limits(days, scale)
+        assert fragility(days, scale)[0] == hi
+        limits(days, scale, -1)
+        limits(days, scale, 1, True)
+        for label, group in days.items():
+            print("date", label, "issued", len(group))
+            measured({label: group}, scale)
+        print("All dates")
+        stress(days, scale)
+        print("At cutoff including processing misses")
+        stress(grouped(rows, key, True), scale)
+        print("Equal decisions")
+        stress({"all": sum(days.values(), [])}, scale)
+        if len(days) > 1:
+            for day in days:
+                print("Drop", day, end="")
+                stress({k: v for k, v in days.items() if k != day}, scale)
+
+
+if __name__ == "__main__":
+    main()
