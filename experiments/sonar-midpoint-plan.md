@@ -511,3 +511,41 @@ Cast arrival times to float on input and require finite values.
 Preserve all rows and keep missing corroborating estimates missing.
 Leave the original combined process to finish the unchanged array run.
 Run both workbook modes separately and compare development tables.
+
+### IPI result and first calibration check
+
+The narrow input correction at 7f28a3b reproduced the 2022 tables.
+On 24 held-out systematic dates (52,822 rows) there were 1,518 stable
+histories, two eligible pairs, neither with a scoreable return. Only
+the targeted control produced scores (two overlapping opportunities
+in CETI23-337 on July 26). Both improved, 22.625000 to 13.036979 ms
+on average, but repeating the last gap did better at 10.489583 ms.
+The preceding-gap placebo also gained exactly 9.588021 ms. Literal
+comparisons retained no scored control case. A separate XML reader
+matched all 227 test recording keys, the four text times, both main
+opportunities and the four control statuses. Treat this as a warning
+about source assignment and missing coverage.
+
+At ef72c32, at 1,470 m/s the effective edges were 0.39575 m on B
+and 0.39541 m on C. Only **2/5** B emissions qualified, versus 4/5
+on C. No displaced drive qualified. The 3/5 rule **failed**. The
+nominal 0.50 m version stays primary for S09. Report the 0.40 m
+version as exploratory even if subsequently supported by calibration.
+A receiver-only estimate was near 0.21 m on both views of the most
+distant transmission. Keep that failure too.
+
+Test the measurement explanation on the remaining two January 12 grid
+deployments at 07:45:06 and 11:16:58 (files ending 01-33-37 and
+01-20-09). Use all first 16 transmissions of each 4×4 grid, excluding
+the final off-grid signal. Same code, speed checks, coverage proportion
+(≥10/16 on each station in each deployment), decoy and interpretation.
+Report every block count and the median for each deployment and station.
+One date and two instruments do not establish a fleet-wide hardware
+specification. The additional check cannot qualify the original gate.
+Only published instrument headers and reference descriptions have
+been examined on these two deployments.
+
+A channel check before transfer found no Tetra-Top on Rec-B on
+December 3. Record the missing 180 s with zero opportunity for
+assessment. Keep the planned Rec-C sensitivity. Never substitute
+another station or add a recording in its place.
