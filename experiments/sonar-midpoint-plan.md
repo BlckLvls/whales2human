@@ -1009,3 +1009,32 @@ the hypothetical D cue delay with 6 m uncertainty failed at nominal
 depths (125.996 ms). Compute guaranteed bounds on a 0.1 ms grid,
 and include the position budgets where the order becomes inconclusive.
 The predicted Rec-D sequence remains incomplete.
+
+### Fixed exposure and the limit of the failure
+
+The exposure test at a74dedb yielded no pair at nominal scale. At
+0.40 m, 445 scored, 44.243548 to 44.539274 ms (last 33.389969).
+Four days cleared ten. Neither new day supplied a score. The context
+innovation comparison went from +0.679753 in the first sample to
+−1.265932 here. This sample adds time on shared dates, not independent
+replication. The two frozen samples will stay separate. No further
+windows, no tuning and no selection on this test.
+
+The station check dropped each extra station in turn, tried all 48
+single omissions, all 1,128 double omissions of surrounding marks,
+and the dense alternative peak list. With the other station evidence
+a nonnegative timing fit became possible only with two omissions,
+in two pairs on the original peak list. No implication that either
+removed mark was indeed a wrong assignment.
+
+A remaining mathematical question uses **only** the errors already
+measured. Is the loss just the arbitrary size of the correction?
+Use concavity of mean absolute-error savings versus a common
+nonnegative multiplier. Bound every size with supporting lines at
+0 and the original guess. Include the opposite sign where its
+predeclared result permits. Report an inconclusive bound where
+appropriate. Do not fit or recommend a new multiplier. Compare the
+same original forecast to repeating the latest gap under the most
+favorable possible errors for all unresolved cases (keep dates
+without a score if they had a forecast). Keep the bounds separate
+from sampling uncertainty. This is a post-score diagnostic.

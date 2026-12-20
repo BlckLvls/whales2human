@@ -43,8 +43,10 @@ def packet(folder):
 def examine(files,limits,c,link,marks):
     """Use the full envelopes of supported routes, not just the closest match."""
     key = tuple(m.locator for m in marks["B"])
-    gates = {v/100:(-np.inf,np.inf) for v in key}
+    station_gates = {}
     for k in "AD":
+        gates = {v/100:(-np.inf,np.inf) for v in key}
+        station_gates[k] = gates
         limit = limits["AB" if k=="A" else "BD"]
         model = blind.Find(blind.source(files["B"]),blind.source(files[k]),set(key),limit*100)
         for part in (slice(4),slice(4,None)):
@@ -59,6 +61,8 @@ def examine(files,limits,c,link,marks):
                 lo,hi = gates[i/100]
                 gates[i/100] = max(lo,min(col)/100-width), min(hi,max(col)/100+width)
         model.clear()
+    gates = {v/100:(max(d[v/100][0] for d in station_gates.values()),
+                    min(d[v/100][1] for d in station_gates.values())) for v in key}
     peaks = witness.extra_peaks(blind.source(files["C"])[0])
     ticks = np.rint(peaks*1e5)/100
     for e in (.25,1,3):
@@ -73,6 +77,32 @@ def examine(files,limits,c,link,marks):
                 print(e,mode,"one fit (C ticks and gap ms)",round(y[a]*100),round(y[b]*100),round(q[b]-q[a],3))
             else:
                 print(e,mode,"infeasible")
+    tracks = assign.packets(c,link,False)
+    for station,bands in station_gates.items():
+        print(station,"alone, full nonnegative fit",assign.solve(tracks,ticks,limits["BC"],3,1,bands) is not None)
+    omissions(tracks,ticks,limits["BC"],gates)
+    dense = blind.find_peaks(blind.source(files["C"])[0])/100
+    for sign in (-1,1):
+        result = assign.solve(tracks,dense,limits["BC"],3,sign,gates)
+        print("Dense list",len(dense),"order",sign,"feasible",result is not None)
+
+
+def omissions(tracks,ticks,limit,gates):
+    from itertools import combinations
+
+    optional = [t for seq,_,_ in tracks for t in seq if t not in gates]
+    for k in (1,2):
+        ok = []
+        for exclude in combinations(optional,k):
+            short = []
+            for seq,last,lock in tracks:
+                times = seq[~np.isin(seq,exclude)]
+                short.append((times,list(times).index(seq[last]),lock))
+            if assign.solve(short,ticks,limit,3,1,gates):
+                ok.append(tuple(round(x*100) for x in exclude))
+        print("Omitting",k,"of",len(optional),"positive or tied",len(ok),"first",ok[:3])
+        if ok:
+            break
 
 
 def run(folder):
