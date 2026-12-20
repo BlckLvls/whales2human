@@ -1060,3 +1060,24 @@ when unresolved cases have arbitrary missing values. Use the same
 two supporting lines, the triangle inequality, and an asymptotic
 absolute-value bound; no coefficient fits. Check the algebra by a
 separate reconstruction. Report any inconclusive case explicitly.
+
+### Tighten uncertainty without fitting a new rule
+
+At 7b0b3fc plus the three supporting lines the Rec-B upper bound vs
+latest, for any nonnegative scale even with arbitrary returns for
+all unresolved forecasts, is −0.087891 ms. The companion and
+extension positive-side bounds are inconclusive (+9.888411 and
++3.986787), as is the reverse sign on Rec-B (+3.166701).
+Compute the **exact worst-case envelope** across slope and missing
+returns by a piecewise-linear sweep. The slope can decrease only
+at scored error kinks; missing-case absolute values only turn upward.
+Check with exact rational arithmetic and an independent calculation.
+Do not report a fitted coefficient or select a new rule. A nonnegative
+bound indicates a limitation of the evidence. No top-up sampling.
+
+The independent solver reproduced the conditional full-coverage
+result for the three-station packet and one of the two marked
+counterexamples. Also report the **latest possible** Rec-C arrival
+difference under both extra station envelopes for full coverage and
+allowing one omission, to quantify the margin and distinguish an
+almost simultaneous pair from a substantial reversal.

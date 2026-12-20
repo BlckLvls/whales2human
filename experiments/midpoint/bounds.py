@@ -13,7 +13,7 @@ def mean(days):
 
 
 def limits(rows, scale, sign, baseline="median"):
-    sums = [defaultdict(list) for _ in range(7)]
+    sums = [defaultdict(list) for _ in range(13)]
     for r in rows:
         if (r["status"] in ("before_cut","in_buffer")
                 or float(r["issue_s"]) > (60 if scale==500 else 180)):
@@ -27,7 +27,8 @@ def limits(rows, scale, sign, baseline="median"):
         regular = 20*p
         base = regular if baseline=="median" else last
         alt = base+d
-        assert abs(alt/(20*scale)-float(r[{"median":"adjusted_ms","last":"last_plus_ms"}[baseline]]))<1e-7 or sign<0
+        col_name = "last_plus_ms" if baseline=="last" else ("adjusted_ms" if sign>0 else "opposite_ms")
+        assert abs(alt/(20*scale)-float(r[col_name]))<1e-7
         day = r["day"]
         if r["status"]=="scored":
             y = 20*(int(r["next"])-b[-1])
@@ -39,18 +40,33 @@ def limits(rows, scale, sign, baseline="median"):
             for col,v in zip(sums[:5],(gain,s0,s1,abs(e),abs(y-last))):
                 col[day].append(v)
             best = worst = abs(y-last)-abs(y-alt)
+            value = abs(y-last)-abs(e)
+            asymptote = abs(y-last)+(e if d>0 else -e) if d else value
+            lines = (value,s0,worst-s1,s1,asymptote,-abs(d))
         else:
             best = abs(last-alt)
             worst = -best
+            lines = (abs(last-base),abs(d))*3
+        for col,v in zip(sums[7:],lines):
+            col[day].append(v)
         sums[5][day].append(worst)
         sums[6][day].append(best)
-    g,h,k,mae,recent,lo,hi = [mean(v)/(20*scale) for v in sums]
+    agg = [mean(v)/(20*scale) for v in sums]
+    g,h,k,mae,recent,lo,hi = agg[:7]
     assert h>=g>=k
     upper = 0 if h<=0 else (h*(g-k)/(h-k) if k<=0 else mae)
     # The constant cap from a nonnegative error is always available.
     upper = min(upper,mae)
     values = (g,h,k,upper,mae-upper,recent,lo,hi)
-    print(baseline,sign,len(sums[-1]),*(f"{float(v):+.6f}" for v in values))
+    # Each pair (intercept, slope) bounds savings over the latest gap for t >= 0.
+    # Mix a rising and a falling line to get a constant bound without choosing t.
+    lines = list(zip(agg[7::2],agg[8::2]))
+    constants = [a for a,b in lines if b<=0]
+    constants += [(b*f-j*a)/(b-j) for a,b in lines for f,j in lines if b>0>j]
+    cap = min(constants,default=float("inf"))
+    print(baseline,sign,len(sums[6]),*(f"{float(v):+.6f}" for v in values))
+    print("  lines",[(round(float(a),6),round(float(b),6)) for a,b in lines],
+          "all-size cap vs last, unresolved included",f"{float(cap):+.6f}")
 
 
 if __name__=="__main__":
