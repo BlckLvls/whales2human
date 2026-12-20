@@ -23,10 +23,13 @@ def verify(path, expected):
             raise ValueError(f"Unexpected input bytes in {path.name}")
 
 
+Feature = float | tuple[float, ...]
+
+
 class Mark(NamedTuple):
     time: float              # seconds on one file clock
-    feature: float           # µs/m for an array or ms within one click
-    corroboration: float | None
+    feature: Feature         # µs/m, ms within a click, or a unit direction
+    corroboration: Feature | None
     locator: int             # zero-based raw sample or one-based workbook row
     blind: bool = False      # additional phone, never used to admit a mark
 

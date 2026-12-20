@@ -3,10 +3,11 @@
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from math import dist
 from statistics import median
 from typing import NamedTuple
 
-from signals import Mark, Recording
+from signals import Feature, Mark, Recording
 
 
 class Gates(NamedTuple):
@@ -19,6 +20,15 @@ class Gates(NamedTuple):
 
 ARRAY = Gates(12, 16, 22, 80, 55)       # µs/m
 IPI = Gates(.12, .18, .20, .55, .35)  # ms
+BUOY = Gates(.105, .14, .18, .36, .28)  # chord length
+
+
+def distance(x, y):
+    return dist(x, y) if isinstance(x, tuple) else abs(x-y)
+
+
+def coords(x):
+    return x if isinstance(x, tuple) else (x,)
 
 
 class History(NamedTuple):
@@ -26,7 +36,7 @@ class History(NamedTuple):
     marks: tuple[Mark, ...]
     gaps: tuple[float, ...]
     period: float
-    second: float
+    second: Feature
 
     @property
     def end(self):
@@ -69,7 +79,7 @@ class Case:
         p = self.b.period
         a, b = self.a, self.b
         return [p, *(gap/p-1 for gap in b.gaps), *(gap/p-1 for gap in a.gaps[:2]),
-                a.end.feature, b.end.feature, self.density, self.projected/p]
+                *coords(a.end.feature), *coords(b.end.feature), self.density, self.projected/p]
 
 
 def histories(rec, gates, counts, eps):
@@ -78,12 +88,14 @@ def histories(rec, gates, counts, eps):
     times = [m.time for m in rec.marks]
     for i, anchor in enumerate(rec.marks):
         start = bisect_left(times, anchor.time-4.1-eps)
-        recent = [m for m in rec.marks[start:i+1] if abs(m.feature-anchor.feature) <= gates.outer]
+        recent = [m for m in rec.marks[start:i+1] if distance(m.feature, anchor.feature) <= gates.outer]
         four = recent[-4:]
         if len(four) < 4:
             continue
         values = [m.feature for m in four]
-        if max(values)-min(values) > gates.span or max(abs(x-anchor.feature) for x in values) > gates.inner:
+        if any(distance(x, anchor.feature) > gates.inner for x in values):
+            continue
+        if any(distance(x, y) > gates.span for j, x in enumerate(values) for y in values[:j]):
             continue
         counts["cone"] += 1
         other = [m.corroboration for m in four if m.corroboration is not None]
@@ -93,7 +105,8 @@ def histories(rec, gates, counts, eps):
         gaps = tuple(b.time-a.time for a, b in zip(four, four[1:]))
         p = median(gaps)
         if .35-eps <= p <= 1.2+eps and all(abs(gap-p) <= .12*p+eps for gap in gaps):
-            out.append(History(i, tuple(four), gaps, p, sum(other)/len(other)))
+            mean = tuple(sum(col)/len(other) for col in zip(*map(coords, other)))
+            out.append(History(i, tuple(four), gaps, p, mean[0] if len(mean) == 1 else mean))
     counts["stable"] = len(out)
     return out
 
@@ -119,9 +132,10 @@ def eligible(rec, tracks, gates, counts, offset, eps):
         for a in tracks[lo:hi]:
             if a.marks[0].time + offset < 0:
                 continue
-            d = a.end.feature - b.end.feature
-            far = a.second - b.second
-            if abs(d) < gates.separation or abs(far) < gates.second or d*far <= 0:
+            if distance(a.end.feature, b.end.feature) < gates.separation or distance(a.second, b.second) < gates.second:
+                continue
+            pairs = zip(*map(coords, [a.end.feature, b.end.feature, a.second, b.second]))
+            if sum((x-y)*(u-v) for x, y, u, v in pairs) <= 0:
                 continue
             if repeated(a.marks, b.marks, eps):
                 counts["fixed_lag_pairs"] += 1
@@ -142,7 +156,7 @@ def follow(case, gates, eps):
         nxt = case.rec.marks[j]
         if nxt.time > limit+eps:
             break
-        dx = abs(nxt.feature-b.feature)
+        dx = distance(nxt.feature, b.feature)
         if dx > gates.outer:
             continue
         case.target = nxt
@@ -160,7 +174,7 @@ def follow(case, gates, eps):
 
 def evaluate(rec, offsets=(0.,), literal=False):
     eps = 0. if literal else 1e-10
-    gates = ARRAY if rec.source == "array" else IPI
+    gates = {"array": ARRAY, "buoy": BUOY}.get(rec.source, IPI)
     if not literal and gates == IPI:
         gates = Gates(.12+1e-9, .18+1e-9, .20+1e-9, .55-1e-9, .35-1e-9)
     counts = Counter(rec.counts)

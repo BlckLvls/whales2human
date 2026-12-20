@@ -409,3 +409,31 @@ consistent vector difference (positive dot product). Use the same
 rules for stability, time, duplicates, scoring and controls. Report
 every abstention. Correct the threshold rule only for demonstrated
 measurement problems and log the original version before any change.
+
+### A physical mismatch on December 29, before any buoy phase score
+
+The attribute `recorders/Rec-B:array_side_length (m)` says 0.5.
+On the preselected Rec-B development slice (decoded SHA-256
+`a30cd3a00bb19a318e2056b24cdda2fe115057a897961ec894cb08fbbf5c6974`)
+that measurement gives 2,523 peaks, 778 weak, 124 rival, 1,606 outside
+the physical band, 14 local, two supported, zero stable histories,
+**no forecast**. The 1,620 passing the first three correlations have
+median apparent slowness 538.46 µs/m assuming 0.5 m. The other tree
+gives 537.68 among its accepted matches. With the 17:27:49 sound-speed
+profile at the depth nearest 19.1 m (1,469.781 m/s), the first median
+implies an *effective* regular edge of 0.396 m. This discrepancy is
+large relative to the 10 µs sample tick. It could be an inappropriate
+geometric assumption. Waveform consistency alone cannot diagnose hardware.
+
+Check archived speaker signals on a nonstudy date, January 12, 2024,
+09:40:29 recording, independent of any animal timing. Use stations B
+and C on emissions 1, 5, 9, 13, 16 in chronological order. Inspect
+the reference drive first, then specify a matched-signal delay check
+before accessing the received waveforms. Compare effective edge
+0.40 m and 0.50 m at the local water speed. Scale the 610–750 band
+by 0.4/0.5 only if the controlled measurements favor 0.40 m in both
+stations. Keep the nominal interpretation as a diagnostic. No change
+to any relative direction or forecast threshold.
+
+The new vector implementation reproduced the original S08 development
+case table byte for byte, all IPI counts and the artificial checks.
