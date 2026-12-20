@@ -244,6 +244,8 @@ B4 arrival tuples with strong or weak labels survived in all 73.
 The subset comes from scored cases and was chosen after the outcomes.
 This is a truncation test. It is **not** an online replication.
 At 50 m and 30° none of these 73 by itself excludes a reply by B4.
+The [subsequent masked check](prior.md) removes the scored-return
+filter and widens the travel gates, even for the same four examples.
 
 Four nonoverlapping examples in those 73, each from a different
 slice. Case numbers are one-based in the [shuffled order](case-order.txt).

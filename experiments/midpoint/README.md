@@ -16,6 +16,7 @@ apparent response may have been too early.
 | What if the same pulses arrived in the other order? | [Independent search, alternative assignments and the fourth station](opposite-order.md) |
 | Can we say anything even with two positive gaps? | [Range and phase constraints](arrival-bound.md) |
 | Can the cue switch from early to late before a return? | [Two-station geometry, 73 truncated checks and a counterexample](angular-limit.md) |
+| Does this depend on seeing the next click at all? | [Recheck both views with the outcomes masked](prior.md) |
 
 ## Reproduce
 
@@ -208,6 +209,31 @@ include GPS smoothing, time interpolation and pressure resampling.
 An earlier timestamp on that output need not imply availability
 of the processed sample on the original instrument at that instant.
 No claim of real-time operation follows from these checks.
+
+### Does requiring an observed return change the geometry test?
+
+These optional, slower checks use the same decoded S09 inputs.
+The first command needs no field data. The next two build new
+tables from pressure, without access to any result file. Only
+the last step uses the outcome labels from the offline replay.
+Use absent output filenames. `-Es` ignores interpreter environment
+settings and user site packages while allowing sibling modules.
+
+```sh
+"$PYTHON" -Es "$M/motion.py"
+for view in B C
+do
+  "$PYTHON" -Es -u "$M/prior.py" "$D" "$view" "$D/out/prior-$view.csv" \
+    > "$D/out/prior-$view.log"
+done
+"$PYTHON" -I -S "$M/tally.py" "$D/out"
+```
+
+Expect 100,000 moving examples each at 0 and 50 m, a 34.965 ms
+shortfall on both extreme travel gates if path excess is omitted,
+and **527** and **693** active opportunities before any outcome
+filter. Each opportunity has two history lengths and four shifts
+including zero. See [the derivation and counts](prior.md).
 
 ## Forecast and counts
 
