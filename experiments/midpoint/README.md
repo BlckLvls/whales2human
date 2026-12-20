@@ -181,6 +181,26 @@ there are multiple feasible assignments.
   packet separately. No manual picking or visual reassignment follows
   the schedules.
 
+### Does the forecast need any later sound?
+
+This optional pressure check rereads each available single-cue
+recording only through issue time. Run it after the main replay.
+
+```sh
+"$PYTHON" -Es -u "$M/prefixes.py" "$D" "$D/out"
+```
+
+Compare **all** marks through the cutoff, erase the marks in the
+last 50 ms, then compare both histories, the pre-cutoff return
+flag, all input features, the issue time and all ten fixed
+forecasts. The check passed on 2,355 of 2,360 cases. In the other
+five the recording ended before issue and the check was impossible.
+The verified counts in argument order `h b c H B C X` are 299,
+158, 9, 43, 543, 719 and 584. Lowercase selects development. Pass
+any of these letters as separate arguments to restrict the replay.
+This checks input availability. Whether an arrival occurred in
+the processing buffer is still judged retrospectively.
+
 ## Forecast and counts
 
 [The first commit](../sonar-midpoint-plan.md#prediction-before-scoring)
