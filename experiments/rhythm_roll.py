@@ -109,6 +109,25 @@ def context(b, a, calls):
             own, len(nearby)-own, abs(shape(a)-shape(b)).sum()/2]
 
 
+def isolated(b, a, calls):
+    deadline = a.marks[3]
+    for c in calls:
+        if c.start > deadline or c.marks[-1] < b.start-SEC:
+            continue
+        if c.role not in (1, a.role) and any(b.start <= t <= deadline for t in c.marks):
+            return False
+        for opening in (b, a):
+            if c == opening:
+                continue
+            if any(opening.start <= t <= opening.marks[3] for t in c.marks):
+                return False
+            if (abs(c.start-opening.start) <= SEC and len(c.marks) >= 4
+                    and c.marks[3] <= deadline
+                    and all(abs(x-y) <= 2000 for x, y in zip(c.gaps, opening.gaps))):
+                return False
+    return True
+
+
 def circular(x, i):
     return np.angle(np.exp(1j*x[i-4:i+1]).mean())
 
@@ -124,6 +143,8 @@ class Case:
     cue: Call
     features: list
     roll: float
+    isolated: bool
+    recent: float
 
 
 def collect(root, tags):
@@ -132,7 +153,7 @@ def collect(root, tags):
     for tag, day in tags.items():
         name = f"S06/sw{day[2:4]}_{tag[2:]}prh10.mat"
         fields = ["p", "pitch", "head", "roll"]
-        m = loadmat(checked(root, name), variable_names=fields+["fs"], squeeze_me=True)
+        m = loadmat(checked(root, name), variable_names=fields+["fs", "Aw"], squeeze_me=True)
         if m["fs"] != 10:
             raise ValueError(f"Expected 10 Hz on {tag}")
         data = np.vstack([m[k] for k in fields])
@@ -163,11 +184,18 @@ def collect(root, tags):
                       arc(head, i, i-50), arc(roll, i, i-50),
                       arc(roll, j-50, j-100), arc(roll, j, j-50)]
             features = motion + context(b, a, calls)
+            alone = isolated(b, a, calls)
+            recent = arc(roll, j, i)
             if i+55 >= len(p) or not np.isfinite(data[:, i+1:i+56]).all():
                 count["missing"] += 1
                 print("missing", tag, b.row, a.row)
                 continue
-            cases.append(Case(day, b.row, a, features, arc(roll, i+5, i+55)))
+            window = slice(j-104, i+56)
+            acc = m["Aw"][window]
+            reconstructed = np.arctan2(acc[:, 1], acc[:, 2])
+            if not np.allclose(roll[window], reconstructed, rtol=0, atol=1e-8):
+                raise ValueError(f"Check roll units at row {a.row}")
+            cases.append(Case(day, b.row, a, features, arc(roll, i+5, i+55), alone, recent))
             count["scored"] += 1
         print(day, tag, dict(count))
     return cases
@@ -242,14 +270,16 @@ def report(rows, transfer, label, details, primary=False):
     print(f"date mean n={len(sample)} MAE={base:.6f} -> {plus:.6f} gain={base-plus:+.6f}")
     print("slopes", {d: round(s, 6) for d, s in slopes.items()})
     errors = abs(pred-np.array([r.roll for r in sample])[:, None])
+    print("pooled MAE", *(f"{e:.6f}" for e in errors.mean(axis=0)))
     print("smaller / equal / larger error", *(int(np.sum(op(errors[:, 1], errors[:, 0])))
                                               for op in (np.less, np.equal, np.greater)))
     if details:
-        print("case rec role prior row change pre_deg actual baseline augmented err_base err_aug")
+        print("case rec role prior row change pre_deg actual baseline augmented err_base err_aug "
+              "isolated recent_deg")
         for r, (a, b), (e, f) in zip(sample, pred, errors):
             vals = [r.features[-1], r.features[8], r.roll, a, b, e, f]
             print("case", r.cue.rec, r.cue.role, r.prior, r.cue.row,
-                  *(f"{v:.10f}" for v in vals))
+                  *(f"{v:.10f}" for v in vals), int(r.isolated), f"{r.recent:.6f}")
     if not primary:
         return
     for large in (False, True):
@@ -274,3 +304,6 @@ if __name__ == "__main__":
     rows = collect(args.root, DEV | TEST if args.transfer else DEV)
     report(rows, args.transfer, "primary", args.details, primary=True)
     report([r for r in rows if r.features[8] <= 5], args.transfer, "stable", args.details)
+    report([r for r in rows if r.isolated], args.transfer, "isolated", args.details)
+    report([r for r in rows if r.features[8] <= 5 and r.recent <= 5],
+           args.transfer, "still through decision", args.details)
