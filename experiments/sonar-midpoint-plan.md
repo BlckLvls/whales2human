@@ -1,0 +1,85 @@
+# Does a second train split the beat?
+
+Owner @BlckLvls. New local research branch, 20 December 2026.
+Codex chose the question and will write and check the analysis.
+This extends [T02](../theories/current/shared-rhythm.md) to individual
+sonar arrivals. [F01](../theories/failed/rapid-invitation.md) tested fast
+repeats. [#55](https://github.com/DenisSergeevitch/whales2human/pull/55)
+projected future collisions, [#69](https://github.com/DenisSergeevitch/whales2human/pull/69)
+tested equal delays between coda starts and [#74](https://github.com/DenisSergeevitch/whales2human/pull/74)
+asks about matching periods. Here the cue is the phase of a pulse already
+recorded *inside* another train's current beat. No period matching required.
+
+## Prediction before scoring
+
+Call the potential recipient B. Set its last arrival to zero and take
+P, the median of its three most recent gaps. Require 0.35–1.20 s and
+each gap within 12% of P. Require the same history stability around
+a separate A pulse at time a in [0.25P, 0.75P], relative to B, using A's
+own period. Require exactly one such qualifying A per B. After 0.75P
+plus 50 ms for measurement, before B returns, predict B's next detected
+arrival at P versus P + 0.10(a − P/2). A later pulse predicts a later
+return, an earlier one an earlier return. For P = 600 ms and a = 400 ms
+the shift is +10 ms. This tests a small correction toward equal spacing
+at the recorder. Different travel times can erase, reverse or create a
+phase relationship there. No inference of what reached an animal's ear.
+
+- One forecast per B pulse. Separate sources by acoustic features before
+  comparing phase. Screen competing peaks, unstable tracks, repeated
+  paths at fixed delays and possible earlier returns. Freeze the extraction
+  and conflict rules using development data before any transfer.
+- Score the first subsequent B mark through 1.5P from B's last arrival.
+  Count B already back by issue, short coverage, missing or ambiguous
+  follow-up and shared returns. No invented silent intervals or targets.
+  Keep a miss list with source locators, both predictions and errors.
+- The strongest rival is two independently drifting clocks in the same
+  scene. Compare repeating the last B gap, the mean of last and median,
+  adding the same correction to those forecasts, the opposite sign,
+  and replacing a by the time projected from A's preceding three clicks
+  (last time plus mean of two gaps). Check B's preceding change and
+  plausible masking of one path by another. Shared prey, geometry and
+  motion are unobserved. Neither archive identifies both animals.
+- Score absolute error in ms. Average paired savings (baseline minus
+  adjusted) within date, then equally across dates. Show dates, encounters,
+  wins, losses, leave-one-date-out range and a date-cluster interval.
+  Rotate phase offsets cyclically within a recording, preserving order
+  and B histories. Compare to 9,999 joint rotations (seed 481).
+  Report how many cases can actually change under this control.
+- A useful gain requires at least 0.5 ms on average, positive savings
+  without any one date, a positive lower 95% date bootstrap bound, a
+  one-sided rotation tail at most .05 and improvement over the pace
+  and anticipated-A alternatives. Require ≥5 test dates with ≥10 scored
+  returns each and both shift signs across the sample. Include sparse
+  dates in the score. At adequate support, nonpositive savings fail the
+  rule. A small or fragile gain misses the target. Below support or with
+  unreliable source separation the biological question stays inconclusive.
+  Both sources must agree before claiming transfer across collections.
+
+## Samples and separation
+
+1. Use [S08](../SOURCES.md#s08-hawaiian-array) six-channel recordings.
+   Develop on 28 October 2017 (264/266). Assign local tracks from relative
+   delays across the array. Test on other dates with sperm-whale field
+   detections. Prioritize multi-animal sightings 53, 291 and 420 and
+   sample other dates by survey metadata. Freeze an exact file schedule
+   before test audio, group any cross-midnight encounter, never bridge
+   files and report overlap with previous work. Microphones are views.
+2. Separately test whether the rule works with pulse spacing inside
+   clicks as a source proxy. Use Mevorach et al. (2025),
+   [paper](https://doi.org/10.1038/s41598-025-23733-1) and
+   [workbook](https://github.com/Project-CETI/Predicting-Mesoscale-Movements-of-Sperm-Whale-Units-in-the-Caribbean-Through-Social-Dynamics/blob/547f93d41a4d0c8fc4fa2dc1bd36a9dd1d3aef0c/IPI_dataset.xlsx),
+   SHA-256 `8e54f3e28d422e004c0f9be8ede57bc4be7744584ef63f45cf6561229749927e`.
+   Systematic Dominica recordings in 2022 for development, 2023 locked.
+   Exclude names crossing dates, units or modes. Check apparent pairs in
+   targeted first-click records as a contamination control. Different
+   detection filters preclude interpreting this as an exact false-positive
+   rate. Exclude 2015–16 entirely, including all spent S01 dates.
+
+Already seen are the repository, related PR descriptions and findings,
+the two papers' data descriptions, survey metadata, file names, per-year
+counts, ranges, missing and duplicate fields and first-row examples.
+No new phase scores or test waveforms inspected. Earlier studies include
+some of these Hawaii dates. Treat the development sample as exploratory.
+Log all changes before scoring, freeze a runnable replay with checksums
+before opening test outcomes and independently reconstruct the key counts.
+Inputs stay outside the checkout. No raw data or locations to publish.
