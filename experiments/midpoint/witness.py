@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage
 
+import assign
 import continuity
 import flexible
 import paired
@@ -95,6 +96,7 @@ def run(folder, out):
         key, pair, v = line.split()
         limits[key, pair] = int(v)/1000
     rows = []
+    assignments = []
     for split in ("dev", "test"):
         inputs = {}
         for view in (False, True):
@@ -126,12 +128,19 @@ def run(folder, out):
                         row = dict(split=split, window=key, b=c.b.end.locator,
                                    lag_ms=1000*(link[2].time-link[1].end.time))
                         row.update(rivals(c, peaks, limit, link, r))
+                        if row["lag_ms"] < -10:
+                            row.update(assign.audit(c, link, peaks, limit, assignments))
                         rows.append(row)
                         pending.append((row, c))
                 else:
                     for row, c in pending:
                         results = separate(c, r, tracks, times, limit)
                         row.update({sensor+"_"+k: v for k, v in results.items()})
+    if out and assignments:
+        with (out / "assignments.csv").open("w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(assignments[0]))
+            writer.writeheader()
+            writer.writerows(assignments)
     if out:
         with (out / "witness.csv").open("w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=dict.fromkeys(k for r in rows for k in r))
