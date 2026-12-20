@@ -70,9 +70,6 @@ def examine(files,limits,c,link,marks):
             ans = assign.solve(assign.packets(c,link,lock),ticks,limits["BC"],e,sign,gates)
             if ans:
                 x,y,p,q = ans
-                for i,j in zip(x,q):
-                    if i in gates:
-                        assert gates[i][0]-e-1e-5 <= j <= gates[i][1]+e+1e-5
                 a,b = [int(np.flatnonzero(x==v/100)[0]) for v in (key[3],key[8])]
                 print(e,mode,"one fit (C ticks and gap ms)",round(y[a]*100),round(y[b]*100),round(q[b]-q[a],3))
             else:
@@ -91,15 +88,25 @@ def omissions(tracks,ticks,limit,gates):
     from itertools import combinations
 
     optional = [t for seq,_,_ in tracks for t in seq if t not in gates]
-    for k in (1,2):
+    for k in (0,1,2):
         ok = []
+        latest = []
         for exclude in combinations(optional,k):
             short = []
             for seq,last,lock in tracks:
                 times = seq[~np.isin(seq,exclude)]
                 short.append((times,list(times).index(seq[last]),lock))
-            if assign.solve(short,ticks,limit,3,1,gates):
+            result = assign.solve(short,ticks,limit,3,0 if k<2 else 1,gates)
+            if result and k<2:
+                q = result[3]
+                v = q[len(short[0][0])+short[1][1]]-q[short[0][1]]
+                latest.append(v)
+                if v<0:
+                    continue
+            if result:
                 ok.append(tuple(round(x*100) for x in exclude))
+        if latest:
+            print("Latest gap ms",max(latest))
         print("Omitting",k,"of",len(optional),"positive or tied",len(ok),"first",ok[:3])
         if ok:
             break

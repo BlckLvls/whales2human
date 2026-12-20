@@ -77,12 +77,16 @@ def solve(tracks, peaks, limit, e, sign, stations=None):
             terms = [(n+k,1),(n+i,-1),(k,-r),(i,r)]
             rule(terms,lo=rhs) if r<1 else rule(terms,hi=rhs)
     a,b = ends
-    rule([(n+b,sign),(n+a,-sign)],lo=sign*(x[a]-x[b])+(.01 if sign<0 else 0))
+    objective = np.zeros(j)
+    if sign:
+        rule([(n+b,sign),(n+a,-sign)],lo=sign*(x[a]-x[b])+(.01 if sign<0 else 0))
+    else:
+        objective[n+a],objective[n+b] = 1,-1  # latest possible target minus cue
     mat = coo_array((values,(rows,cols)),shape=(len(lower),j)).tocsc()
     hi = np.repeat([e,limit+e,1.],[n,n,j-2*n])
     lo = np.repeat([-e,-limit-e,0.],[n,n,j-2*n])
-    opt = milp(np.zeros(j),integrality=np.arange(j)>=2*n,bounds=Bounds(lo,hi),
-               constraints=LinearConstraint(mat,lower,upper),options={"time_limit":90})
+    opt = milp(objective,integrality=np.arange(j)>=2*n,bounds=Bounds(lo,hi),
+               constraints=LinearConstraint(mat,lower,upper),options={"time_limit":90,"mip_rel_gap":0.0})
     if opt.status==2:
         return None
     if not opt.success:
@@ -94,6 +98,11 @@ def solve(tracks, peaks, limit, e, sign, stations=None):
     assert max(abs(p-x).max(),abs(q-y).max()) <= e+TOL
     assert np.max(abs(p-q)) <= limit+TOL
     assert sign*(q[b]-q[a]) >= (.01 if sign<0 else 0)-TOL
+    if stations:
+        for t,s in zip(x,q):
+            if t in stations:
+                l,h = stations[t]
+                assert l-e-TOL <= s <= h+e+TOL
     for i,k in edges:
         assert y[k]>y[i] and p[k]>p[i] and q[k]>q[i]
         assert (p[k]-p[i])/Q-TOL <= q[k]-q[i] <= Q*(p[k]-p[i])+TOL
