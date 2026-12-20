@@ -174,3 +174,21 @@ is locked. A download is not a score.
   and before and after using only the surprise relative to projected A.
   Report pre-cue and shifted-stream controls too. These secondary
   comparisons cannot rescue a failed fixed rule.
+
+### Source and measurement lock
+
+[signals.py](midpoint/signals.py) fixes the filter, pressure peaks and
+delay thresholds. [predict.py](midpoint/predict.py) fixes assignment,
+abstention, time and target. A metadata check caught a draft 44 m
+aperture guard on a 44.82 m array. The 45 m guard leaves the full
+delay search under 38 ms, inside the 50 ms budget (45 × 710 µs plus
+2.4 ms, template and filter). No forecast score used. The development
+screen's last four inside the narrow band with no wider rival in
+between is equivalent to taking the last four in the wider band and
+requiring all four inside. Use double precision for local power,
+check both short slopes, and require corroboration in the same order.
+
+The ±10 ms alternating B example above has a 10 ms lag range at a
+one-cycle displacement and is removed by the repeated-path guard.
+Use ±15 ms as well, retaining ±5 ms on A. The displaced range becomes
+20 ms, so a purely mechanical advantage can still survive. Report both.

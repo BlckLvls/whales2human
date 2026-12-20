@@ -1,0 +1,178 @@
+"""Fix a forecast from past marks, then find the first spatially compatible return."""
+
+from bisect import bisect_left, bisect_right
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from statistics import median
+from typing import NamedTuple
+
+from signals import Mark, Recording
+
+
+class Gates(NamedTuple):
+    inner: float
+    span: float
+    outer: float
+    separation: float
+    second: float
+
+
+ARRAY = Gates(12, 16, 22, 80, 55)       # µs/m
+IPI = Gates(.12, .18, .20, .55, .35)  # ms
+
+
+class History(NamedTuple):
+    index: int
+    marks: tuple[Mark, ...]
+    gaps: tuple[float, ...]
+    period: float
+    second: float
+
+    @property
+    def end(self):
+        return self.marks[-1]
+
+
+@dataclass
+class Case:
+    rec: Recording
+    b: History
+    a: History
+    offset: float
+    density: int
+    status: str = "unresolved"
+    target: Mark | None = None
+
+    @property
+    def phase(self):
+        return (self.a.end.time + self.offset - self.b.end.time) / self.b.period
+
+    @property
+    def issue(self):
+        return self.b.end.time + .75*self.b.period + .050
+
+    @property
+    def correction(self):
+        return .10*(self.phase-.5)*self.b.period
+
+    @property
+    def projected(self):
+        # Predict the time of A from the three A pulses BEFORE the cue.
+        prior = self.a.marks[-2].time + sum(self.a.gaps[:2])/2
+        return .10*(prior + self.offset - self.b.end.time - self.b.period/2)
+
+    @property
+    def outcome(self):
+        return self.target.time - self.b.end.time
+
+    def features(self):
+        p = self.b.period
+        a, b = self.a, self.b
+        return [p, *(gap/p-1 for gap in b.gaps), *(gap/p-1 for gap in a.gaps[:2]),
+                a.end.feature, b.end.feature, self.density, self.projected/p]
+
+
+def histories(rec, gates, counts):
+    """Assign by sound first. Never skip an inconvenient gap to find a regular train."""
+    out = []
+    times = [m.time for m in rec.marks]
+    for i, anchor in enumerate(rec.marks):
+        start = bisect_left(times, anchor.time-4.1)
+        recent = [m for m in rec.marks[start:i+1] if abs(m.feature-anchor.feature) <= gates.outer]
+        four = recent[-4:]
+        if len(four) < 4:
+            continue
+        values = [m.feature for m in four]
+        if max(values)-min(values) > gates.span or max(abs(x-anchor.feature) for x in values) > gates.inner:
+            continue
+        counts["cone"] += 1
+        other = [m.corroboration for m in four if m.corroboration is not None]
+        if len(other) < 2 or all(m.corroboration is None for m in four[-2:]):
+            continue
+        counts["double"] += 1
+        gaps = tuple(b.time-a.time for a, b in zip(four, four[1:]))
+        p = median(gaps)
+        if .35 <= p <= 1.2 and all(abs(gap-p) <= .12*p for gap in gaps):
+            out.append(History(i, tuple(four), gaps, p, sum(other)/len(other)))
+    counts["stable"] = len(out)
+    return out
+
+
+def repeated(a, b):
+    # Range is invariant to shifting a whole stream. Include one-cycle slips.
+    for x, y in ((a, b), (a[1:], b), (a, b[1:])):
+        lags = [u.time-v.time for u, v in zip(x, y)]
+        if max(lags)-min(lags) <= .015:
+            return True
+    return False
+
+
+def eligible(rec, tracks, gates, counts, offset=0.):
+    """Shift complete A histories before testing phase for the decoy control."""
+    times = [h.end.time for h in tracks]
+    pulse_times = [m.time for m in rec.marks]
+    for b in tracks:
+        t, p = b.end.time, b.period
+        lo = bisect_left(times, t+.25*p-offset)
+        hi = bisect_right(times, t+.75*p-offset)
+        cues = []
+        for a in tracks[lo:hi]:
+            if a.marks[0].time + offset < 0:
+                continue
+            d = a.end.feature - b.end.feature
+            far = a.second - b.second
+            if abs(d) < gates.separation or abs(far) < gates.second or d*far <= 0:
+                continue
+            if repeated(a.marks, b.marks):
+                counts["fixed_lag_pairs"] += 1
+                continue
+            cues.append(a)
+        if len(cues) != 1:
+            counts["multiple_A" if cues else "no_A"] += 1
+            continue
+        density = b.index - bisect_left(pulse_times, t-4)
+        yield Case(rec, b, cues[0], offset, density)
+
+
+def follow(case, gates):
+    """Follow the wider cone once. A weak first mark blocks every later one."""
+    b = case.b.end
+    limit = b.time + 1.5*case.b.period
+    for j in range(case.b.index+1, len(case.rec.marks)):
+        nxt = case.rec.marks[j]
+        if nxt.time > limit:
+            break
+        dx = abs(nxt.feature-b.feature)
+        if dx > gates.outer:
+            continue
+        case.target = nxt
+        if nxt.time <= case.issue - .050:
+            return "before_cut"
+        if nxt.time <= case.issue:
+            return "in_buffer"
+        if dx > gates.inner:
+            return "rival"
+        if nxt.corroboration is None:
+            return "local_only"
+        return "scored"
+    return "edge" if case.rec.end < limit else "missing"
+
+
+def evaluate(rec, offsets=(0.,)):
+    gates = ARRAY if rec.source == "array" else IPI
+    counts = Counter(rec.counts)
+    tracks = histories(rec, gates, counts)
+    for offset in offsets:
+        stats = counts.copy()
+        cases = list(eligible(rec, tracks, gates, stats, offset))
+        targets = defaultdict(list)
+        for c in cases:
+            c.status = follow(c, gates)
+            if c.status in ("scored", "local_only"):
+                targets[c.target.locator].append(c)
+        for uses in targets.values():
+            if len(uses) > 1:
+                for c in uses:
+                    c.status = "shared"
+        stats.update(c.status for c in cases)
+        yield offset, cases, stats
