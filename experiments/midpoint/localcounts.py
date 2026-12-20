@@ -11,6 +11,10 @@ def flag(r, rule="all_50", level=0.5):
     return (level == 0.75 or r["early"] == "1") and float(r.get(rule) or 0) > level + 1e-12
 
 
+def crowded(r):
+    return "crowded" in (r["a_reason"], r["b_reason"])
+
+
 def disjoint(rows):
     used, count = set(), 0
     for r in sorted(rows, key=lambda x: (x["file"], int(x["b"].split()[-1]))):
@@ -48,11 +52,17 @@ def compare(folder, view):
         print("real full / both strong / early / past half / past .75")
         for rule in ("all_50", "two_50", "one_50", "all_0", "two_0", "one_0"):
             print(rule, totals(rows, rule))
-        print("crowded", sum("crowded" in (r["a_reason"], r["b_reason"]) for r in rows))
+        print(
+            "crowded, real and shifted",
+            sum(map(crowded, rows)),
+            sum(crowded(r) for r in group if r["shift"] != "0"),
+        )
         for day in sorted({r["day"] for r in rows}):
             print(day, totals([r for r in rows if r["day"] == day]))
         common = [r for r in group if r["shift"] != "0" and r["coverage"] == real[key(r)]["coverage"] == "full"]
         print("paired real and shifted", totals([real[key(r)] for r in common]), totals(common))
+        complete = [r for r in common if not crowded(r) and not crowded(real[key(r)])]
+        print("both searches completed", totals([real[key(r)] for r in complete]), totals(complete))
         for level in (0.5, 0.75):
             flags = [r for r in rows if flag(r, level=level)]
             print(level, "greedy disjoint", disjoint(flags), "days", dict(Counter(r["day"] for r in flags)))
