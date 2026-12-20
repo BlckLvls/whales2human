@@ -150,6 +150,7 @@ def main():
     p.add_argument("inputs", type=Path)
     p.add_argument("--checks", action="store_true", help="run artificial examples only")
     p.add_argument("--blind", action="store_true", help="independent replay on the exported test cases")
+    p.add_argument("--angles", action="store_true", help="repeat angular check on all primary test cases")
     p.add_argument("--bearing", action="store_true", help="two-station angular bound, including prefix")
     p.add_argument("--geometry", action="store_true", help="three-station diagnostic on the selected packet")
     p.add_argument("--witness", action="store_true", help="additional stations and direction-free competitors")
@@ -192,6 +193,13 @@ def main():
         return
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
+    if args.angles:
+        import survey
+
+        if not args.out:
+            p.error("--angles requires --out with paired and blind tables")
+        survey.run(args.inputs / "S09", args.out)
+        return
     if args.bearing:
         import bearing
 
