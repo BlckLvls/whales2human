@@ -213,20 +213,23 @@ No claim of real-time operation follows from these checks.
 ### Does requiring an observed return change the geometry test?
 
 These optional, slower checks use the same decoded S09 inputs.
-The first command needs no field data. The next two build new
-tables from pressure, without access to any result file. Only
-the last step uses the outcome labels from the offline replay.
+The first command needs no field data. The second checks packet
+78 at two deadlines. The loop builds new tables from pressure,
+without access to any result file. The last two commands join the
+earlier scores and audit exact sample boundaries, respectively.
 Use absent output filenames. `-Es` ignores interpreter environment
 settings and user site packages while allowing sibling modules.
 
 ```sh
 "$PYTHON" -Es "$M/motion.py"
+"$PYTHON" -Es "$M/band.py" "$D"
 for view in B C
 do
   "$PYTHON" -Es -u "$M/prior.py" "$D" "$view" "$D/out/prior-$view.csv" \
     > "$D/out/prior-$view.log"
 done
 "$PYTHON" -I -S "$M/tally.py" "$D/out"
+"$PYTHON" -Es "$M/band.py" "$D" "$D/out"
 ```
 
 Expect 100,000 moving examples each at 0 and 50 m, a 34.965 ms

@@ -142,7 +142,9 @@ exclusion disappears if the apparent angle is exact.
 Under the B5 assumptions the cue would reach the moving source at
 least 92.29 or 59.50 ms too late. The two direction estimates share a
 recorder and a geometry model. Their close agreement cannot certify
-a 10° error budget.
+a 10° error budget. [Wider travel gates and an earlier deadline](prior.md#packet-78-at-two-deadlines)
+keep the same 25 B4 paths at issue, but the stronger deadline
+precludes this check.
 
 ## Check across the scheduled pairs
 

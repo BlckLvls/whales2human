@@ -122,3 +122,57 @@ with ½ among cues earlier than ½ at the primary, and with ¾ among
 all cues. None of these bounds requires B to respond. They require
 a true geometric angle at least as large as assumed, a correctly
 identified primary train, and the specified companion support.
+
+## Direct checks of the limits
+
+[An independent simulation](motion.py) follows the station and
+source positions to the actual moving points of reception. The
+same 100,000 random motion scenarios run at H = 0 and H = 50 m,
+with velocities at the limits, extra paths at the endpoints of
+the interval, pick and position errors, and angles overestimated by
+up to 30°. The calculated phase floors stayed below the actual
+phases in both runs. Every hundredth case also checks the scalar
+implementation against the independent one. A collinear construction
+leaves just 0.030 m slack in the B4 range bound. Ignoring the time
+allowed by H in G_max would overstate the range by 0.496 m. Omitting H
+from the two-sided gate can miss by 34.965 ms on either side. These
+examples check mathematics and code. None verifies field assignments.
+
+### Packet 78 at two deadlines
+
+In the [selected example](angular-limit.md#a-test-on-the-selected-example),
+the other station is **Rec-A**, unlike the scheduled companion Rec-C.
+Using [band.py](band.py) with the wider gate gives the following
+counts. The B4 search used a waveform prefix. The remaining searches
+are alignment checks on the complete clips.
+
+| Station | History | Original → widened radius, ms | Broad before → after | Strong after |
+| --- | --- | ---: | ---: | ---: |
+| Rec-A | B1–B4 | 412 → 453 | 25 → 25 | 2 |
+| Rec-A | A1–A4 | 412 → 454 | 13 → 13 | 2 |
+| Rec-A | B1–B5 | 412 → 453 | 40 → 40 | 2 |
+| Rec-C | A1–A4 | 494 → 531 | 21 → 21 | 4 |
+| Rec-C | B1–B5 | 494 → 530 | 129 → 129 | 2 |
+| Rec-D | A1–A4 | 395 → 433 | 20 → 20 | 5 |
+| Rec-D | B1–B5 | 395 → 432 | 0 → 0 | 0 |
+
+No new broad route. The span still includes both signs at Rec-A
+and runs from −603.02 to −564.90 ms at Rec-C. No B5 route
+emerged at Rec-D. These are all the paths under the **specified
+screen**. Widening a travel band does not remove the other filters
+or resolve the two-omission [counterexample](opposite-order.md).
+
+- By issue at 81.0460725 s the block ending at 81 s is complete.
+  The latest B4 delay remains +43.17 ms, including the original
+  detector's one alternative. Use the lower spacing 539.397 m
+  from the preceding whole second and the smaller 110.71065°
+  estimate, in place of 550.9165 m and 110.7173°. The earliest
+  measured gap bound decreases from 182.655 to 177.615 ms at H = 0,
+  and from 127.953 to **122.915 ms** at H = 50. Values rounded
+  to nearest. Both still exceed 105.43 ms conditional on that angle.
+- The stricter cutoff was 80.9960725 s. The last block above is
+  **3.9275 ms too late**. At the last usable block ending at 80.5 s
+  the full B4 band is unavailable. Searching only B1–B3 at Rec-A
+  gives 14 broad routes and **zero strong**. Abstain. This specific
+  argument cannot be made under that earlier deadline with these
+  detectors.

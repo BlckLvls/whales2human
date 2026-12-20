@@ -110,6 +110,14 @@ would fit the earlier timing constraints. This [two-station check](../../experim
 uses neither Rec-C nor Rec-D. It remains conditional on the bearings
 and assignments. We selected this case after seeing the results.
 
+A [wider travel check](../../experiments/midpoint/prior.md#packet-78-at-two-deadlines)
+kept all 25 alternatives. Using only the earlier whole-second
+spacing and the smaller bearing angle reduced the bound to 122.915 ms.
+There is a deadline caveat. The final half-second block was available
+at issue but ended 3.93 ms into the 50 ms processing interval.
+If that whole interval must be reserved, the shorter history gives
+14 weak alternatives and no strong one. We then have to abstain.
+
 ## Even the sign of the correction can change
 
 In a separate search across all 424 returns, 308 had enough information
