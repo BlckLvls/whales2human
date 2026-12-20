@@ -852,3 +852,34 @@ training unchanged. No search for another favorable coefficient.
 Rerun the fixed innovation diagnostic including the past-gap placebo.
 Keep the exposed 29 December development data out of transfer.
 Whether gain, loss or zero opportunities, finish after this schedule.
+
+### Fourth-station predictions before a second search there
+
+Case 78. Using seconds 6300–6479 relative tracks on 11 January
+(S09), Rec-B/A/C arrival times and a plane perpendicular to each
+station's Top axis as horizontal, I get a nearly consistent submerged
+geometry. No location or animal identity implied. At 1470 m/s the
+minimum worst elevation differences in a range scan are 0.25–2.03°
+on the nine marks under the regular model. The end-of-train angle
+between the sources measured separately at Rec-B, A and C is
+110.19°, 93.14°, 114.46°. A two-range fit can reproduce these to
+about 0.71°. The measured sound profile in this deployment spans
+1467.72–1472.07 m/s over about 2–187 m. The slant-edge alternative
+and 1440 or 1510 m/s give different predictions.
+
+The fourth station failed the strict joint history search. Before
+any further Rec-D waveform inspection, fix predictions relative
+to Rec-B. At 1470 m/s the near-upright solutions predict ~+318 ms
+for all four A pulses and −187 to −200 ms for the five B pulses.
+The angle fit without an upright assumption predicts +311 and
+−203 ms at the endpoints. Test reference lags **+318 ms and
+−195 ms, ±20 ms per pulse** on unchanged independent waveform
+routes. Also report whether all pulses fit the much less selective
+envelope +180 to +355 and −340 to −115 ms from the free-depth
+scans with additional rounding. This is a diagnostic on known
+negatives of a different detector. Require a strong A4 and B5
+route to call the prediction met, report any broad routes outside
+and any changed B4 assignment. Check both signs without using the
+prediction to pick a route. Include the same six time controls
+and report all available directions. Use Rec-A and C as consistency
+checks. No trial in this follow-up can rescue an ambiguous link.
