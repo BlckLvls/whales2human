@@ -92,3 +92,6 @@ def audit(path, scale):
 if __name__ == "__main__":
     for name, scale in (("array", 500), ("buoy-40", 100), ("second-40", 100)):
         audit(Path(sys.argv[1]) / ("test-"+name+"-cases.csv"), scale)
+    ext = Path(sys.argv[1]) / "extension-buoy-40-cases.csv"
+    if ext.exists():
+        audit(ext, 100)

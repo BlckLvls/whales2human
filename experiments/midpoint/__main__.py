@@ -118,7 +118,7 @@ def run(records, name, out, model=None, train=False, literal=False, folder=None)
     if train and len(scored) >= 30:
         model = analysis.fit(scored)
         print("Context error in sample")
-    analysis.describe(data[0], model)
+    analysis.describe(data[0], model, extension=name.startswith("extension-"))
     analysis.decoy_summary(data)
     if folder:
         reach.summary(limits)
@@ -139,6 +139,7 @@ def main():
     p.add_argument("--controls", action="store_true", help="check other soundscapes only")
     p.add_argument("--labels", action="store_true", help="align and check human species boxes only")
     p.add_argument("--calibration", action="store_true", help="check S09 archived emissions only")
+    p.add_argument("--extension", action="store_true", help="Rec-B equal-duration sample, after development")
     p.add_argument("--test", action="store_true", help="include the fixed transfer set")
     p.add_argument("--literal", action="store_true", help="replay literal binary comparisons")
     p.add_argument("--out", type=Path, help="write detailed decisions outside the repository")
@@ -149,6 +150,8 @@ def main():
     p.add_argument("--reach", action="store_true", help="audit selected lags at full resolution")
     p.add_argument("--audit", action="store_true", help="re-read prefixes through the first issue per day")
     args = p.parse_args()
+    if args.extension and (args.test or args.source!="buoy" or args.second or args.paired):
+        p.error("Use --extension with --source buoy and neither --test, --second nor --paired")
     if args.controls:
         import tetra
         tetra.controls(args.inputs / "S09")
@@ -178,7 +181,8 @@ def main():
         witness.run(args.inputs / "S09", args.out)
         return
     models = {}
-    for split in (("dev", "test") if args.test else ("dev",)):
+    splits = ("dev", "test") if args.test else ("dev",)
+    for split in (("dev", "extension") if args.extension else splits):
         if args.paired:
             import paired
             paired.run(args.inputs, split, .4 if args.effective else .5, args.out)

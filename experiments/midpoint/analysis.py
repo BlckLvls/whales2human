@@ -101,7 +101,7 @@ def readiness(cases):
     show("including late, unique corroborated", [c for c in ok if uses[c.rec.name, c.target.locator] == 1])
 
 
-def describe(cases, model=None):
+def describe(cases, model=None, extension=False):
     scored = [c for c in cases if c.status == "scored"]
     issued = [c for c in cases if c.status not in ("before_cut", "in_buffer")]
     if cases and cases[0].rec.source in ("array", "buoy"):
@@ -156,7 +156,13 @@ def describe(cases, model=None):
                  "2017-09-17", "2017-09-18", "2017-10-02", "2017-10-25", "2017-10-28",
                  "2017-11-07", "2017-12-01"}
         show("excluding F01/#55/#74 dates", [c for c in scored if c.rec.day not in prior])
-    if scored[0].rec.source == "buoy" and scored[0].rec.day != "2023-12-29":
+    if extension:
+        from tetra import manifest
+
+        prior_files = {r["file"][:-5] for r in manifest("test")}
+        show("new files", [c for c in scored if c.rec.encounter not in prior_files])
+        show("new dates", [c for c in scored if c.rec.day in ("2023-12-21","2024-01-05")])
+    elif scored[0].rec.source == "buoy" and scored[0].rec.day != "2023-12-29":
         prior = ("2023-11-30", "2023-12-01", "2023-12-03", "2023-12-07", "2023-12-11--22",
                  "2023-12-14", "2023-12-15--23", "2023-12-24", "2023-12-28", "2024-01-01",
                  "2024-01-08", "2024-01-11")

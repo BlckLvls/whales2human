@@ -87,12 +87,16 @@ def read(path, day, encounter, side, stop=None):
 
 
 def manifest(split):
+    if split == "extension":
+        with (HERE / "extension.csv").open() as f:
+            return list(csv.DictReader(f))
     with (HERE / "buoys.csv").open() as f:
         return [r for r in csv.DictReader(f) if r["split"] == split]
 
 
 def slices(folder, split, second=False):
-    rows = (HERE / ("buoys-"+split+".sha256")).read_text().splitlines()
+    prefix = "extension" if split == "extension" else "buoys-"+split
+    rows = (HERE / (prefix+".sha256")).read_text().splitlines()
     digests = {Path(p).name: sha for sha, p in (line.split() for line in rows)}
     for row in manifest(split):
         stem = Path(row["file"]).stem
