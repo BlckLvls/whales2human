@@ -586,3 +586,29 @@ the effect of 99 circular shifts in increments of 1% within each
 annotated region. Compare local marks, corroborated marks and stable
 endpoints at both scales. Keep the two annotation tasks separate.
 Neither the starts nor ends of annotation boxes identify an individual.
+
+### Two-buoy timing audit, before matching the two views
+
+After the primary forecasts, for each scored buoy case look up the
+same two **four-mark histories** independently among stable histories
+on the companion station. Bound each lag by the [window limit](midpoint/limits.txt)
+in milliseconds, the ceiling of (maximum logged station separation
+over all whole seconds + 20 m) / (1,400 − 10) m/s, converted to ms.
+That engineering allowance is an assumption. Do not publish positions.
+Allow a linear trend of at most 15 ms/s and residuals ≤2 ms. Require
+unique matches for both histories and separation on the companion
+station as well. Match the first subsequent wider-cone B, using the
+same inner and support criteria. Require its arrival within 5 ms
+of the extrapolated travel delay. Reject reusing a pulse in opposite
+roles within a case. Count all losses of coverage.
+
+For mapped events compare the sign of the time from A to B's next
+mark. Flag a reversal beyond 10 ms. Also report whether the cue
+remains in the middle half or changes side of the midpoint. Compare
+with 48 shifts of the full primary clock by ±k√2/2 seconds for
+k = 4,…,27 before matching. A second view cannot validate an
+identity. Inspect correlation of the two anchors and target (1.41 ms
+waveforms, ±0.8 ms search, absolute normalized peak ≥.60 with ≥.08
+margin outside ±60 µs) to assess allocation errors. Allow an
+independent check on another buoy if a consequential reversal
+appears. All searches are retrospective and retain the primary results.
