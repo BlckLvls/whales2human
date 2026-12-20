@@ -142,3 +142,35 @@ test of the frozen rule on separate dates, with no claim of pristine data.
 The last column is the public bucket's base64 content MD5. Compute
 SHA-256 on receipt. No test audio will be inspected until the replay
 is locked. A download is not a score.
+
+### Measurement choices before development scores
+
+- On S08, use the time of a local energy peak on phone 4. Estimate
+  direction as relative delay per metre to phone 6. Require a consistent
+  peak on 5. Corroborate across the longer aperture to 1 and 3, with
+  competing-peak checks. Reserve phone 2 for an audit. The developmental
+  screens above informed cutoffs. Only local windows and a previous noise
+  block may affect a mark. Allow up to 38 ms to measure it.
+- On the workbook use phase IPI in 1.5–4.5 ms. Require support within
+  0.12 ms from cepstrum or autocorrelation for corroboration. The 2022
+  screen gave 173 stable histories in systematic recordings and 54 in
+  first clicks, **zero pairs**. The original detector may have used
+  future information. This is a test on the released marks conditional on
+  their availability. Do not use the rows to fill gaps in NOAA audio.
+- For each anchor use the last four marks in its direction or IPI band,
+  including the anchor. Require two corroborated marks, one in the
+  last two, no rival in a wider band, a narrow spread and separated
+  histories on both estimates. Reject near-constant lags (range ≤15 ms
+  across four, or three displaced by one index). The first wider-band
+  match determines follow-up. Require an inner-band match with
+  corroboration for scoring. Count buffered returns separately. A
+  duplicate target disqualifies all uses. No return is chosen on the basis
+  of forecast error. Compare a local-only readout as a sensitivity.
+- As an additional baseline fit fractional gap residuals on the development
+  sample only, using ridge regression with fixed penalty on standardized
+  predictors. Include B history, A's preceding pace and trend, both
+  acoustic features, short-term activity and projected phase. Evaluate
+  on the same reserved array cases before and after the fixed shift,
+  and before and after using only the surprise relative to projected A.
+  Report pre-cue and shifted-stream controls too. These secondary
+  comparisons cannot rescue a failed fixed rule.
