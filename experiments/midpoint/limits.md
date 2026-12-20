@@ -51,7 +51,13 @@ positive upper bounds rounded **up** to the nearest 0.001 ms,
 The narrow miss on C is a statement about these rows. Forcing t to
 vary by recording, changing the origin from P to L or reversing the
 sign changes the question. The script prints the last two controls
-separately.
+separately. For the preplanned last-gap control replace e with
+Y − L but keep d unchanged. At the specified size the gains over
+L on H, B, C and X are −4.903671, −2.842274, −0.554193 and
+−0.416512 ms. For any shared nonnegative multiplier on that
+same correction the corresponding upper bounds, rounded up, are
+0, 0, 0.186 and 0.171 ms. No claim here covers missing or wrongly
+assigned returns.
 
 ## Grant the missing outcomes every advantage
 

@@ -85,6 +85,15 @@ many unknowns to say this. A missing target and a *wrong* target
 are different risks. With the other unknowns already this favorable,
 a single wrong target could reverse the first Norwegian comparison.
 
+Perhaps we picked a poor starting forecast. **Adding the same
+correction to the last gap itself** also increased error in all
+four tests, by 4.90, 2.84, 0.55 and 0.42 ms. We also checked
+how far A fell from the [time predicted by its own pace](../../experiments/midpoint/audits.md#was-the-cue-surprising).
+Adding a tenth of this difference to a forecast based on prior
+activity saved 0.68 ms on B.
+Removing a single November 30 return erased that gain. On the
+additional windows the same feature cost 1.27 ms.
+
 ## The pulse that came too soon
 
 On January 11, B's three gaps were 653.98, 621.23 and 591.13 ms.
