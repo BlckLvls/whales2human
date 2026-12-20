@@ -686,3 +686,25 @@ answer changes when one date or the largest contributor is removed.
 An additional synthetic check exercises the extreme movement and timing
 bounds. It changes no forecast. The input correction for four IPI cells
 has no effect on either pressure detector.
+
+### Frozen Norway replay
+
+At f741088 the scoring, cross-station audit and development choices
+are fixed. The [test hashes](midpoint/buoys-test.sha256) in this commit
+cover 59 distinct decoded windows (16,992,000,000 bytes). No selected
+test waveforms or outcomes inspected yet. These were obtained by HTTP
+range requests. HDF5 verified chunk checksums. Archive digests are
+publisher-supplied, not full-file hashes independently recomputed here.
+The annotation and instrument checks above used separate windows.
+The same study date for validation is explicitly noted. For each of
+the two apertures, run the following with and without `--effective`.
+
+```sh
+python -I experiments/midpoint "$D" --source buoy --test --audit --out "$D/final"
+python -I experiments/midpoint "$D" --source buoy --second --test --audit --out "$D/final"
+python -I experiments/midpoint "$D" --paired --test --out "$D/final"
+```
+
+No change to the 0.5 ms criterion, five-date requirement, missing-case
+bounds, whole-clock shifts or interpretation. Keep every held-out
+window spent after the scoring.
