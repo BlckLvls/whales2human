@@ -116,3 +116,28 @@ regardless of REC. Use a fresh generator with the stated seed per stage.
 The [concurrent roll study](https://github.com/DenisSergeevitch/whales2human/pull/31)
 tests slow openings against a binary threshold. Our predictor compares
 two calls after normalizing away uniform changes in speed.
+
+## Development challenge before transfer
+
+The [primary replay](https://github.com/BlckLvls/whales2human/commit/f7f2aa6)
+matched the independent development estimate. Only three dates contributed
+(1, 14, 162). Gains after date deletion ranged from −0.318917° to
++0.377656°. The rotation tail was 0.911. The stable subset had only two
+dates and lost 4.143142°. Keep the original thresholds and both results.
+
+Two weaknesses merit separate checks. First, role assignments may blend
+overlapping sources. On already selected rows, exclude a pair if any
+other row on the tag has a mark during either four-click opening, or if
+a different non-wearer role has a mark between the first start and the
+decision. Also reject a possible copy of either opening from any other
+row, including the paired row (within 1 s and three gaps within 2 ms,
+only visible clicks). Refit on this isolated subset. This cannot identify
+a source or detect every reflection.
+
+Second, movement could start in the second before the cue or while the
+opening is playing. Separately require ≤5° displacement from j to i as
+well as ≤5° in the preceding five seconds. Refit. Keep these checks
+secondary, reporting sparse results even if their signs reverse.
+Also report pooled errors as a description of date imbalance. Validate
+the radians convention directly against atan2(Aw column 2, column 3)
+on scored windows. This checks file interpretation, not sensor accuracy.
