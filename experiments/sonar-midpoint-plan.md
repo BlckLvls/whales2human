@@ -272,3 +272,44 @@ unbounded cases, counts below 500 m and 1 km and the smallest upper
 bound. These are conditional scenarios, not measured error limits.
 Do not use a sighting's group distance as a whale's actual position.
 Keep every forecast and the original development loss.
+
+### A third collection, before opening either transfer set
+
+The IPI development screen produced zero pairs. On the towed array the
+opposite cluster had no pair either. A different sensor can help separate
+a bad rule from a bad view. Add an independent measurement of the
+**same** fixed forecast on synchronized drifting buoys in northern
+Norway, [S09](../SOURCES.md#s09-whalesonic). Preserve the original
+test and criteria. Never pool collections to clear a support threshold.
+This extension is exploratory with respect to the original plan.
+Related public work includes F01 and
+[#68](https://github.com/DenisSergeevitch/whales2human/pull/68).
+I have seen summaries, instrument headers, chunk layout and dates, no
+pressure values or midpoint results from these extracts.
+
+Use [this manifest](midpoint/buoys.csv), chosen from the field notes
+in recording_overview.xlsx (SHA-256 starts 813576277097ad24).
+Use the multiple-whale 29 December deployment for development, 180–420 s.
+Test 20 other files with reported sperm whales, from 120 through just
+before 300 s. Include varying noise and other species, avoid planned
+speaker sequences. Add 900–1080 s in six cases described as dense or
+dedicated and four further windows in the long 11 January session.
+Pool adjacent December 18 and 19 because one deployment continues
+past midnight. Treat buoys as views and each window separately for
+phase rotation. Do not let the four-hour session carry four hours'
+weight. Record the checksums of decoded slices, preserving archive
+digests for those with full recordings.
+
+Use the half-metre tetrahedron on Rec-B, Tetra-Top as the clock.
+Estimate a three-dimensional relative direction from three short delays
+and check closure on remaining edges. Track compact, well-separated
+directions, reject repeated lags and score the first compatible return.
+Develop only the measurement on December 29. Keep the phase, history
+length, periods, correction, time budget, loss and alternatives.
+Recompute on Rec-C (Rec-A on December 1, C absent) as a sensitivity.
+No calibration of the rotation between buoys assumed. Where possible
+check two whole histories and the return independently across buoys,
+look for reversed order and test decoy matches before interpreting
+any across-buoy link. Such offline checks cannot select or rescue
+primary forecasts. A summary mentioning sperm whales does not classify
+each pulse. Echoes and different species remain possible.
