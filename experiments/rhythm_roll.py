@@ -49,9 +49,11 @@ def read_calls(root, tags):
         for row, r in enumerate(csv.DictReader(f), 2):
             tag = r["REC"][:6]
             if tag in tags:
-                gaps = [round(float(r[f"ICI{k}"])*SEC) for k in range(1, int(r["nClicks"]))]
-                if any(g <= 0 for g in gaps):
+                intervals = [float(r[f"ICI{k}"]) for k in range(1, int(r["nClicks"]))]
+                if any(g <= 0 for g in intervals):
                     raise ValueError(f"Unordered marks at row {row}")
+                # Row 1671 has sub-microsecond intervals. Keep tied marks for screening.
+                gaps = [round(g*SEC) for g in intervals]
                 marks = tuple(accumulate(gaps, initial=round(float(r["TsTo"])*SEC)))
                 groups[tag].append(Call(row, r["REC"], int(r["Whale"]), marks))
     return groups

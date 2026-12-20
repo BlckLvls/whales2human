@@ -153,3 +153,9 @@ The two stability checks lack date support. Keep the original negative
 decision. Apply the same primary fit and three separate checks to the
 three reserved dates once. Use all 177 development cases for the primary
 training set. No changes to eligibility, weights or forecasts.
+
+The first transfer command stopped in the CSV reader before any sensor
+loads or scores. S01 row 1671 contains two positive 0.1 µs intervals,
+which round to zero. Validate positivity before rounding. Keep the
+tied marks as competitors. Its third interval fails the existing 15 ms
+opening rule. No replacement or change of precision.
