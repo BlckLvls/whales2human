@@ -469,6 +469,20 @@ in seconds, baseline and updated quick probabilities, and Brier
 saving. Audio rows give recording, row pair, minimum within-series
 and maximum between-series correlations. Remote sheets have no header.
 
+## Sonar midpoint
+
+[Plan and decision history](sonar-midpoint-plan.md) · [input versions, full replay and day counts](midpoint/) · [failed forecast](../theories/failed/sonar-midpoint.md)
+
+The two short checks use Python 3.11+ and no recordings. Verify the
+error comparison under missing returns and a conditional travel-time
+limit on one packet. The [full instructions](midpoint/README.md#reproduce)
+cover pressure extraction, annotations and independently matched paths.
+
+```sh
+python3 -I -S experiments/midpoint/bounds.py
+python3 -I -S experiments/midpoint/case78.py
+```
+
 ## Contributions
 
 When reporting a discrepancy, give the source release, command, environment, observed value and comparison. Include the failing case in your PR. Preserve the public launch result when proposing a correction and link the two records in [LOG.md](../LOG.md).

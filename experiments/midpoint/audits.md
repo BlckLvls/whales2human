@@ -52,7 +52,7 @@ all held-out picks and statuses. Complete enumeration of the 4 × 10
 
 ## Within-click spacing
 
-In [S-IPI25](../../SOURCES.md#s-ipi25-dominica-clicks) distinguish
+In [S120](../../SOURCES.md#s120-dominica-pulse-intervals) distinguish
 interpulse intervals **inside** a click from the interval **between**
 clicks being predicted. An internal spacing is a tentative acoustic
 marker. Similar sizes, aspect and reflected pulses can give ambiguous
@@ -146,7 +146,7 @@ primary and all 0.40 m scores exploratory.
 
 ### Species and other soundscapes
 
-Use the independent annotations of [S-MINE26](../../SOURCES.md#s-mine26-norway-annotations)
+Use the independent annotations of [S87M](../../SOURCES.md#s87m-norway-annotations)
 on a non-scored portion of the December 19 file beginning 21:55:13.
 This is a shared field recording. The fully annotated WAV header
 and the CSV configuration specify 100 kHz. Unfiltered 0.1 s segments

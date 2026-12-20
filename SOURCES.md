@@ -29,6 +29,7 @@ This is the ledger for the work published here. The original researchers collect
 | 2026-12-20 | @vezmenov · [#82](https://github.com/DenisSergeevitch/whales2human/pull/82) | [T-82](theories/failed/later-repertoire.md) | Reuse [S01](#s01-dominica-dialogues) from W04 with [S82R](#s82r-recording-identifiers) to identify companions and forecast the next observed date, keys 1–4930. |
 | 2026-12-20 | @vezmenov · [#87](https://github.com/DenisSergeevitch/whales2human/pull/87) | [T02](theories/current/close-lead.md) | Reuse [S09](#s09-whalesonic) from F01 for synchronized peaks, station tracks and local lags. Match [S87M](#s87m-norway-annotations) WAV and human boxes to the original December file. |
 | 2026-12-20 | @vezmenov · [#95](https://github.com/DenisSergeevitch/whales2human/pull/95) | [T-95](theories/failed/shared-foraging.md) | Reuse [S23](#s23-norway-sonar-states) from [#89](https://github.com/DenisSergeevitch/whales2human/pull/89), fit on nine other tags, align three simultaneous tags with [S95T](#s95t-norway-deployment-clocks) and forecast terminal buzz indicators. |
+| 2026-12-20 | @BlckLvls · local draft, PR pending | [T02 midpoint](theories/failed/sonar-midpoint.md) | Reuse [S08](#s08-hawaiian-array) and [S09](#s09-whalesonic) from [F01](theories/failed/rapid-invitation.md) for a next-arrival forecast, calibration and travel checks. Reuse [S87M](#s87m-norway-annotations) from [#87](https://github.com/DenisSergeevitch/whales2human/pull/87) to assess species coverage. Use [S120](#s120-dominica-pulse-intervals) for within-click source proxies. [S-FAIS15](#s-fais15-foraging), [S-AUSTIN26](#s-austin26-dwarf-sperm-whales) and [S-WENS25](#s-wens25-time-resolution) for interpretation and feasibility only. Bundled [S12](#s12-autoresearch) guided the work. |
 
 For a new entry use the date, owner, linked PR number, experiment ID, linked source IDs and exact use. Record new inputs, reuse and corrected credit explicitly. For a change that uses no research source, state what changed and write “No new data or external material.” A proposal distinguishes planned sources from those already used.
 
@@ -84,6 +85,16 @@ The [W03 array test](theories/failed/vertical-order.md) uses the same team's sep
 
 [T02](theories/current/pacific-arrival.md) uses the [survey workbook](https://storage.googleapis.com/noaa-pifsc-bioacoustic/metadata/DCLDE2020%20DetectionData.xlsx) and six-channel audio on nine other dates. [Detection and sighting identifiers, dates and workbook hash](experiments/pacific-arrival-plan.md) · [Original FLAC names and SHA-256](experiments/pacific-arrival.sha256). We filtered samples, matched waveforms by relative arrival and compared predicted gaps. These assignments and timing summaries are ours. Link to the archive for the recordings and metadata.
 
+[T02 midpoint](experiments/midpoint/) uses the same detection workbook
+(SHA-256 `ab8d868a0ba0c9f9485bf46f5d6c12d98cfba4ef405680c3b5ecbb4c6e43895c`),
+[143 scheduled minutes](experiments/midpoint/schedule.csv) with
+[development](experiments/midpoint/dev.sha256) and [test](experiments/midpoint/test.sha256)
+digests, six-channel pressure at 500 kHz, and the survey geometry
+and detection labels. Derived peak delays, counts, forecast residuals
+and physical checks are ours. Earlier analyses include [F01](theories/failed/rapid-invitation.md)
+and [#55](https://github.com/DenisSergeevitch/whales2human/pull/55).
+No audio or survey workbook included.
+
 ## S09 WhaleSonic
 
 **Jörg Rychen, Arvid Berg, Jerome Cohen, Isabel Driscoll, Alexander Eckerle, Valeria Falletta, Olga Filatova, Lena Gies, Pascale Hatt, Adrian Hiss, Franziska Krimmer, Corinna Lorenz, Joseph Mine, Charlotte Mommsen, Florian Schmidt, Rik Ubaghs, Kaja Wierucka and Richard Hahnloser**. [WhaleSonic, hydrophone array recordings of cetaceans in northern Norway, 2023–2024](https://doi.org/10.3929/ethz-b-000722140), ETH Zurich (2026), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). F01 compares relative arrivals measured from the 2 January 2024 18:18:30 UTC excerpt. The time differences and interpretation are ours.
@@ -91,6 +102,30 @@ The [W03 array test](theories/failed/vertical-order.md) uses the same team's sep
 For [T02](theories/current/array-pace.md) we used the archive’s recording overview and the first minute on 15 December 2023, first three minutes on December 1, 7 and 24, January 1 and 11 (2024). [Sample hashes](experiments/array-pace.sha256) identify the exact recording names, buoys and slices. Rec-B and Rec-D except Rec-A replaces D on December 1. We filtered the pressure samples, estimated relative delays and scored local paths. All assignments are ours. No audio, coordinates or third-party code included. The dated F01 example is separate. Its other Norway windows are unspecified.
 
 [T02](theories/current/bottom-pressure.md) uses [ten bottom FLAC files](experiments/bottom-pressure.sha256) from nine dates and the simultaneous 19 December 2023 buoy file `2023-12-19--21-55-13--01-42-19.hdf5` (SHA-256 `7b5d85bd830bd8f319fc897bfac1aa5ef3e458f15f73628a507adff4d34ce254`). [Buoy slices and channel layout hashes](experiments/bottom_buoys.py). We selected the original periods with `Recordings/recording_overview.xlsx` (SHA-256 `813576277097ad2489b29be07b93de081e599902fb86f7b4f4fd67e232e7726d`) and used archive timing documentation. The [plan](experiments/bottom-pressure-plan.md) lists excerpt times. Filtered peaks, path assignments, levels relative to recent history, timing and forecast comparisons are our calculations. No coordinates or recordings included.
+
+[T02 midpoint](experiments/midpoint/) uses the recording overview
+identified under [S87M](#s87m-norway-annotations). See the [two-station](experiments/midpoint/buoys.csv),
+[extra exposure](experiments/midpoint/extension.csv),
+[other contexts](experiments/midpoint/check-windows.csv) and
+[extra stations](experiments/midpoint/witness.csv) schedules.
+We read 100 kHz Top and three side channels, relative recorder
+tracks and depths, sound-speed metadata and recorded speaker and
+hydrophone signals at the [selected emissions](experiments/midpoint/calibration.csv).
+The January 12, 2024 calibration files have archive SHA-256 values
+
+| HDF5 file | SHA-256 |
+| --- | --- |
+| `2024-01-12--07-45-06--01-33-37.hdf5` | `3a1c555c2e6b7369643198966ac41a1c6c92d4b3b91006411e7d3a01f9cfc4f2` |
+| `2024-01-12--09-40-29--01-18-54.hdf5` | `a454c91ec2011d9cf42cca7bec2c8620e5e3f9419d43310d5c843bd97d3cd170` |
+| `2024-01-12--11-16-58--01-20-09.hdf5` | `6b76893668ffdf864f9c8611ca66588ef6e44b75edad33007a4fc14fd983426c` |
+
+Archive digests identify the release. We range-read selected HDF5
+chunks and checked their decoded values using [the manifests](experiments/midpoint/README.md#norway),
+including the relative track digest and per-emission hashes.
+Channel and bottom-hydrophone metadata were also inspected to assess
+recorder availability and separation. No bottom recordings used in
+this comparison. Timing, geometry calculations, summaries and error
+tables are new. Neither sound nor geographic coordinates included.
 
 ## S10 Crow study
 
@@ -159,6 +194,15 @@ for buoy tracks and pressure. Timing alignment, filtering, path
 matching and comparisons are our reanalysis. No positions, audio
 or annotation tables included.
 
+[T02 midpoint](experiments/midpoint/audits.md#species-and-other-soundscapes)
+uses version 6.0, `2023-12-19--22-10-13--fully_annotated_clip.wav`,
+`annotated_no_orca_clicks.csv` and `annotated_with_orca_clicks.csv`.
+[Hashes and box comparison](experiments/midpoint/annotations.py)
+cover timing alignment and coverage on Rec-B seconds 1310–1610
+in the 21:55:13 [S09](#s09-whalesonic) recording. This section
+was excluded from the forecast. Credit Mine and colleagues for
+annotation, Rychen and colleagues for collection.
+
 ## S23 Norway sonar states
 
 **Saana Isojunno, Charlotte Curé, Petter H. Kvadsheim, Frans-Peter
@@ -186,6 +230,61 @@ attachment times for 199a, b and c in Table 1, the description
 of focal click detection and the visual observation limits. No
 separate open article license assumed. Only derived summaries
 and original timing and forecast code are included.
+
+## S120 Dominica pulse intervals
+
+**Yaly Mevorach, Alaa Maalouf, Guy Gubnitsky, Pernille Tønnesen,
+David F. Gruber, Daniela Rus, Dan Tchernov and Shane Gero**.
+[Predicting mesoscale movement of sperm whale units in the Caribbean based on social dynamics](https://doi.org/10.1038/s41598-025-23733-1),
+*Scientific Reports* 15, 39150 (2025). Credit the Dominica Sperm
+Whale Project and Project CETI, Gero and Mevorach for field work,
+Mevorach and collaborators for detection, filtering, analysis and
+the release, and K. Beedholm for Coda Sorter used in the original
+first-click work.
+
+Project CETI [IPI_dataset.xlsx](https://github.com/Project-CETI/Predicting-Mesoscale-Movements-of-Sperm-Whale-Units-in-the-Caribbean-Through-Social-Dynamics/blob/547f93d41a4d0c8fc4fa2dc1bd36a9dd1d3aef0c/IPI_dataset.xlsx)
+at `547f93d41a4d0c8fc4fa2dc1bd36a9dd1d3aef0c`, SHA-256
+`8e54f3e28d422e004c0f9be8ede57bc4be7744584ef63f45cf6561229749927e`.
+Same ID and digest as [#120](https://github.com/DenisSergeevitch/whales2human/pull/120),
+also referenced by [#126](https://github.com/DenisSergeevitch/whales2human/pull/126).
+The [midpoint check](experiments/midpoint/audits.md#within-click-spacing)
+uses 2022 and 2023 arrival times, phase, cepstrum and autocorrelation
+IPI, recording keys, dates, sheet and mode labels. We screened
+conflicts, sorted within recording, formed histories and counted
+outcomes separately for systematic and first-click data. The
+article is [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
+Separate workbook terms are unclear. Link only, no source rows
+or workbook included.
+
+## S-FAIS15 Foraging
+
+**A. Fais, N. Aguilar Soto, M. Johnson, C. Pérez-González,
+P. J. O. Miller and P. T. Madsen**.
+[Sperm whale echolocation behaviour reveals a directed, prior-based search strategy informed by prey distribution](https://doi.org/10.1007/s00265-015-1877-1),
+*Behavioral Ecology and Sociobiology* 69, 663–674 (2015).
+Published article, background on changes in clicking rate during
+foraging for [T02](theories/failed/sonar-midpoint.md). Separate
+reuse permission not established. No material imported.
+
+## S-AUSTIN26 Dwarf sperm whales
+
+**Maia Austin, Jeremy J. Kiszka, Ilaria Coero Borga, Michelle Caputo,
+Leslie M. Paredes-Torres and Laura J. May-Collado**.
+[Evidence for temporally coordinated click production in dwarf sperm whales (Kogia sima)](https://doi.org/10.1038/s41598-026-84413-2),
+*Scientific Reports* (2026), published version, [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
+Read after scoring for the distinction between burst coordination in
+another species and [the next-arrival forecast](theories/failed/sonar-midpoint.md).
+No data or figures imported.
+
+## S-WENS25 Time resolution
+
+**Paul J. Wensveen, Saana Isojunno, Petter H. Kvadsheim, Frans-Peter
+A. Lam, Charlotte Curé, Alexander M. von Benda-Beckmann and
+Patrick J. O. Miller**. [Distance matters to sperm whales. Behavioural disturbance in response to both sonar received level and source distance](https://doi.org/10.1016/j.marpolbul.2025.117742),
+*Marine Pollution Bulletin* 214, 117742 (2025), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Checked the paper's unit of time against the [study using the minute table](https://github.com/DenisSergeevitch/whales2human/pull/160)
+for [T02 feasibility](experiments/sonar-midpoint-plan.md#closing-checks).
+No archive object, source code or observation reused.
 
 ## Adding credit
 

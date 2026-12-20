@@ -11,7 +11,10 @@ Suppose a steady train B usually clicks every 600 milliseconds. Another
 train A clicks 400 ms into that interval. If B tends to make room for A,
 could we predict a slightly later return? We moved the forecast by a
 tenth of A's displacement from the middle. In this example we predicted
-610 ms. An arrival at 200 ms would move it to 590 ms.
+610 ms. An arrival at 200 ms would move it to 590 ms. Equal gaps
+on both sides of A would put the return at twice A's time. The rule
+moves 5% of the way from the old forecast to that point. We fixed
+that fraction before scoring.
 
 We required four earlier pulses in each train, separated their apparent
 directions, screened possible echoes and allowed 50 ms to take the
@@ -53,7 +56,7 @@ supplied 327 of 424 returns on buoy B. Treat the complementary views
 and extra windows separately. They share days and can share the same
 animals. No comparison reached the planned five well-populated days.
 
-A different approach in [Dominica](../../SOURCES.md#s-ipi25-dominica-clicks)
+A different approach in [Dominica](../../SOURCES.md#s120-dominica-pulse-intervals)
 used pulse spacing *inside* each click as a possible source marker.
 Among 52,822 systematically collected rows we found two qualifying
 pairs and **zero** scoreable returns. Two apparent successes in the

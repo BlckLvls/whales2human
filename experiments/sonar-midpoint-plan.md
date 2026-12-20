@@ -1224,3 +1224,61 @@ Also check early returns and the untrained forecast calculations.
 At cutoff one cannot yet know the processing misses. No target,
 score, threshold or selection change. This is an implementation
 check on the existing samples, entirely after scoring.
+
+### Closing checks
+
+The [forecast result](../theories/failed/sonar-midpoint.md) is a
+failure of the fixed adjustment. The [exact residual analysis](midpoint/limits.md)
+also sets a bound for arbitrary common strengths. It can be sensitive
+to a single target misassignment. The [timing contradictions and
+alternatives](midpoint/opposite-order.md) are conditional checks.
+A joint timing reconstruction permitted another order on packet 78
+after only two of 48 exterior marks were omitted. The [bearing test](midpoint/angular-limit.md)
+using Rec-B and Rec-A alone would still exclude a reply at the
+measured angle with the stated allowances. A weaker angle admits a
+specific counterexample on B4 timing alone. The joint fourth-station
+prediction remains a miss.
+
+On the scheduled pairs, the 50 m, 30° B4 phase check at 7e01524
+puts 25 of 142 apparently early cues past half. Of the 73 histories
+with complete secondary search coverage by issue, 36 are early and
+four cross half. Those four share no marks and span three days. The
+same cases and routes survived waveform truncation. Expanding the B4
+choices using the penultimate B5 matches changed one latest endpoint
+and no decision. These are retrospective checks on scored returns,
+without individual identities. They change no score and supply no
+independent encounters.
+
+The offline replay on a new output directory matched all 41 CSV
+files and 24 text logs byte for byte against earlier runs, including
+the separately developed checks. The selected data, original code
+and intermediate outputs remain separate. Detailed [input and replay
+instructions](midpoint/) and [failed controls](midpoint/audits.md)
+preserve both nominal and exploratory results.
+
+A later check of related public work identified several distinctions.
+
+- [#105](https://github.com/DenisSergeevitch/whales2human/pull/105)
+  forecasts entry between projected clicks. Our recipient proxy is
+  already active. The [#91 distinction](#closely-related-work-and-overlap-check-before-transfer)
+  remains important. We do not claim priority for a midpoint idea.
+- [#120](https://github.com/DenisSergeevitch/whales2human/pull/120)
+  uses the same Project CETI workbook and a different shift, set by
+  the sign of an internal pulse-spacing contrast. [#126](https://github.com/DenisSergeevitch/whales2human/pull/126)
+  also uses first-click records. The revision and workbook digest
+  match the proposed [S120](../SOURCES.md#s120-dominica-pulse-intervals)
+  identifier. None of these reuses establishes independence.
+- [#87](../theories/current/close-lead.md) and [#70](../theories/current/bottom-pressure.md)
+  used some of the same Norwegian material. Preserve the date checks
+  above. [#95](../theories/failed/shared-foraging.md) and the
+  [#160 minute table](https://github.com/DenisSergeevitch/whales2human/pull/160)
+  based on [Wensveen and colleagues](../SOURCES.md#s-wens25-time-resolution)
+  can compare independently tagged animals but one-minute bins
+  cannot place an individual pulse in a subsecond interval.
+- [Foraging-related rate changes](../SOURCES.md#s-fais15-foraging)
+  and [burst coordination in another species](../SOURCES.md#s-austin26-dwarf-sperm-whales)
+  were considered after scoring. No parameter was selected on this
+  basis. A new test needs a recipient recording with identified
+  incoming and outgoing pulses and pre-cue movement in new encounters.
+  There are no further selections or changes to the forecasts on
+  these views.

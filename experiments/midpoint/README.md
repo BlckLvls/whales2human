@@ -66,7 +66,7 @@ used. Do not execute analysis from an unreviewed branch with credentials.
 ### Hawaii and Dominica
 
 [S08](../../SOURCES.md#s08-hawaiian-array) uses the survey workbook and
-143 one-minute FLACs. [S-IPI25](../../SOURCES.md#s-ipi25-dominica-clicks)
+143 one-minute FLACs. [S120](../../SOURCES.md#s120-dominica-pulse-intervals)
 uses a pinned workbook. The scripts verify all hashes before use.
 
 ```sh
@@ -91,7 +91,7 @@ Each can also run separately with `--source array` or `--source ipi`
 
 ### Norway
 
-For the species check use [S-MINE26](../../SOURCES.md#s-mine26-norway-annotations).
+For the species check use [S87M](../../SOURCES.md#s87m-norway-annotations).
 The WAV is the short fully annotated clip. Do not substitute the
 15-minute WAV with a similar name.
 
