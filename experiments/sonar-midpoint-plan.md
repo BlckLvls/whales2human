@@ -820,3 +820,35 @@ constraints on all nine pulses, no changes to any score.
 
 The blind method, its rerun and these tests are diagnostics of links,
 never additional independent observations or a substitute acceptance rule.
+
+### One fixed exposure extension
+
+A score based on a single pulse can move the Norwegian mean as much
+as an entire day of dense activity. The original results are final.
+Before acquiring further audio, fix [72 more Rec-B windows](midpoint/extension.csv)
+to test sensitivity to **equal recording duration** per day group.
+This is the only such extension. Do not keep adding data up to a
+threshold. Keep its results separate, even if signs disagree.
+
+Use four 180 s windows per group. Select files from the field notes
+with sperm-whale reports, including low density, noise and competing
+species. Where two files were selected split 2+2, otherwise use 4.
+Use the nearest available 30 s grid start to center each in its
+equal fraction of file time. Require ≥300 s from file start and
+≥20 s from end, no earlier window or annotation-check overlap, no
+other chosen segment, no overlap with any archived emission padded
+60 s on both sides. Use every group with Rec-B coverage from the
+first forecast, omit 3 December (no Top), and include 10 and 21
+December and 5 January. The 10 December negative soundscape already
+used a different file. Only the last two are new dates here. Keep
+cross-midnight files with their start dates (15+16, 18+19, 24+25
+December). A different hour is **not** an independent encounter.
+Some follow directly after original windows. Report forecasts on
+previously unscored files and on the two new dates separately.
+
+Keep both 0.50 m and exploratory 0.40 m screens, eligibility,
+forecast, date weights, group criterion, alternatives, decoys and
+training unchanged. No search for another favorable coefficient.
+Rerun the fixed innovation diagnostic including the past-gap placebo.
+Keep the exposed 29 December development data out of transfer.
+Whether gain, loss or zero opportunities, finish after this schedule.
