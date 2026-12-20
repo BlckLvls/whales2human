@@ -912,3 +912,30 @@ intentional. Report counts before and after. A change in direction or
 speed may break the extension. Compare the observed slope's support
 with shifting it one train period in either direction. Repeat on all
 nine reversals. No new data, no promotion of a rejected path.
+
+### Let delays drift nonlinearly
+
+The independent replay from the shuffled test-case locators on the
+clean environment is byte-identical to the analyst's 2,968-row CSV
+(SHA-256 2230280fbb1f6075234c82b3f8dbd8668e25759e3354aa7d8f7bac9d57fd3b88).
+On row 78, b33cba5 extrapolated both delay lines to 48/48 surrounding
+primary marks within 5 ms of direction-free peaks. The best straight
+line pair with nonnegative order got 36/48. Some other reversals
+admit better fits under the rival. This is a weak test of a curved
+path. It is not evidence of unique arrivals.
+
+Replace the lines by arbitrary order-preserving paths through the
+same direction-free peaks on the second buoy. For adjacent matched
+reference times distance p apart, allow companion separation
+[(p−2ε)/q−2ε, (p+2ε)q+2ε], where q=(c+u)(c+v)/[(c−u)(c−v)],
+c=1400, u=10, v=15 m/s and ε=0.25, 1, 3 ms. Allow each interval its
+own extreme speed and endpoint errors. Keep the original travel
+limit plus 2ε. Require all four and five core marks, allow missing
+exterior marks, and maximize the number matched on each side of
+the core as a function of the two final core arrival times. Give
+both signs every benefit, including reusing a peak across tracks
+and ties for the nonnegative sign. Run on all 31 links, preserving
+the original sign and using only interior windows for comparisons
+with the six shifts of the blind check. The candidate list can omit
+a true arrival. Thus even a gap in maximum coverage would only be a
+conditional constraint. Brute-force small assignments independently.

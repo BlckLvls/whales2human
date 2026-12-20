@@ -133,6 +133,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("inputs", type=Path)
     p.add_argument("--checks", action="store_true", help="run artificial examples only")
+    p.add_argument("--blind", action="store_true", help="independent replay on the exported test cases")
     p.add_argument("--witness", action="store_true", help="additional stations and direction-free competitors")
     p.add_argument("--paired", action="store_true", help="post-score comparison on synchronized buoys")
     p.add_argument("--controls", action="store_true", help="check other soundscapes only")
@@ -166,6 +167,12 @@ def main():
         return
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
+    if args.blind:
+        import blind
+        if not args.out:
+            p.error("--blind requires --out containing the case and paired tables")
+        blind.run(args.inputs / "S09", args.out)
+        return
     if args.witness:
         import witness
         witness.run(args.inputs / "S09", args.out)
