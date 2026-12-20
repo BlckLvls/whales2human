@@ -1545,3 +1545,31 @@ in every count. Count every loss of an extreme, and keep ambiguity
 if later arrival links or isolated candidates disagree. This
 checks whether the required inputs even look plausible. It cannot
 turn these post hoc examples into assigned speakers or responses.
+
+### Attempts to invalidate the three timing examples
+
+The only 50 m positives in the signed timing comparison are B 98
+and two C cases at B4 ticks 7926477 and 14402014. The example near
+one prior median (B 383) already fails to exclude waiting. A separate
+analyst using Codex found candidate one-cycle alternatives for both
+C records and for B 383. They failed the specified delay fit despite
+passing several sound checks. Static timing examples at 1440 m/s
+with a 665 m illustrative baseline appear possible for those three.
+The ±50 m physical allowance is more permissive than a 1.5 ms
+regression residual. We must make this tension explicit.
+
+Check alternatives for the **same three positives and 383 only**,
+with the same previous three anchors, same full band and same cutoff.
+Do not use any new exposures, prediction thresholds or scores. Recheck
+individual waveform tests and local delay consistency. Identify which
+locked criteria each alternative violates. For a counterexample to
+timing alone, allow the earlier arrivals of each train to have a
+constant direct delay across stations plus independent 0–50 m excess
+on each path. Require distinct markers and record the separate
+direction screen. Exhibit the picks, speed, geometry, waiting time
+and maximum excess. Check the actual local station track against
+the assumed position budget without publishing positions. A timing
+construction need not fit waveforms or apparent bearings. Compare
+its separation with the earlier angular assumptions before drawing
+any conclusion. An example outside the fitted route model qualifies
+only the robustness of the interpretation. Keep the original counts.
