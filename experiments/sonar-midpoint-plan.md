@@ -1811,3 +1811,15 @@ bounds need no independent-error assumption. They do not reassign
 clicks, remeasure predictors, model a change of instrument or refit
 the correction. They cannot repair the date, identity or calibration
 failures. Preserve the primary scores in all cases.
+
+[Results](midpoint/limits.md#what-if-a-recorded-return-time-is-off-by-3-ms)
+after d04dbc9. At 3 ms the gain over P can change sign on C and
+X. The last gap remains better than either corrected forecast in
+all four scored sets. On B, C and X it still beats P+d with all
+unresolved issued targets favorable. The 125 artificial checks
+also test the new thresholds by direct enumeration. A separate
+check using the replay's forecast columns reproduced the extrema
+and critical radii exactly by bisection. We then checked whether
+the continuous bounds at 3 ms require a target before issue or
+beyond follow-up. Clamping to the admissible sample ticks did
+not change any endpoint. This check used the existing data only.

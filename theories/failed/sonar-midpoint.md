@@ -85,6 +85,12 @@ many unknowns to say this. A missing target and a *wrong* target
 are different risks. With the other unknowns already this favorable,
 a single wrong target could reverse the first Norwegian comparison.
 
+A smaller [timing error](../../experiments/midpoint/limits.md#what-if-a-recorded-return-time-is-off-by-3-ms)
+can also matter. Keep the forecasts fixed and allow each scored
+return to move by up to 3 ms either way. The apparent 0.37 ms
+improvement over the median could range from a 0.08 ms loss to
+a 0.55 ms gain. The last gap still wins on all four scored sets.
+
 Perhaps we picked a poor starting forecast. **Adding the same
 correction to the last gap itself** also increased error in all
 four tests, by 4.90, 2.84, 0.55 and 0.42 ms. We also checked

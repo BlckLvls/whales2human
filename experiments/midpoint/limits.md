@@ -122,3 +122,62 @@ An independent calculation using the original case files agreed on
 the extrema. The offline artificial checks compare the sweep and
 target count with enumeration on 125 small examples including ties,
 missing outcomes, unequal days and slopes of both signs.
+
+## What if a recorded return time is off by 3 ms?
+
+In the [path checks](prior.md) we allowed 3 ms of pick error.
+The small apparent gain on C is only 0.37 ms. A comparison of
+these two numbers misses an important cancellation. Moving the
+target can change both forecasts' errors by **exactly the same
+amount**. The paired gain then stays fixed.
+
+We [asked after scoring](../sonar-midpoint-plan.md#could-imprecise-target-times-change-the-interpretation)
+how far each assigned **target** could move, with the forecasts
+as issued, their inputs, membership and weights fixed. Each
+scored Y can independently take any real value within r of its
+assigned time. We need no assumption that errors are statistically
+independent. This is a worst case, with no probability attached.
+It says nothing about changing earlier picks, rerunning the
+detector or mistaking one pulse for another.
+
+Run `python3 -I -S experiments/midpoint/bounds.py --timing`.
+For two fixed predictions C and F orient the time axis from C
+toward F. Let u be the oriented distance of Y from C and w the
+distance between the forecasts. The saving |Y−C| − |Y−F| equals
+2 × min(w, max(0,u)) − w. For example, given predictions at
+500 and 510 ms, the second saves exactly 10 ms for any return
+after 510 ms. A return at 505 ms would give a tie. To find the largest
+or smallest saving, move u by +r or −r. The slope is zero except
+between the two endpoints, where it is +2 or −2. Sweep the
+radii at which each endpoint is crossed and interpolate the
+weighted sum on each straight segment. The script checks the
+3 ms extrema again by direct endpoint comparison.
+
+**Ranges of gains on scored returns**, in ms for r = 3 ms,
+rounded to nearest. A positive number favors the first forecast.
+
+| Set | P+d over P | P+d over L | L+d over L |
+| --- | ---: | ---: | ---: |
+| H | [−1.746, −1.472] | [−13.641, −12.103] | [−5.592, −2.995] |
+| B | [−2.735, −2.199] | [−8.227, −6.121] | [−3.178, −2.545] |
+| C | [−0.076, +0.548] | [−19.547, −17.472] | [−0.966, −0.190] |
+| X | [−0.633, +0.061] | [−11.703, −10.609] | [−0.800, −0.082] |
+
+On C the contrast with P can reach +0.5 at a radius of 2.04515 ms
+or fall to zero at 2.52443 ms. X can reach zero at 2.46375 ms.
+An alternative calculation with the original forecast columns,
+integer bisection and interpolation reproduced all 16 comparisons
+including the next paragraph. As a check after seeing the extrema,
+restricting scored Y to sample ticks after issue through 1.5P and
+within the file gave **the same endpoints at 3 ms**. The crossing
+radii are for continuous displacements only. There is no evidence
+that the assignments actually had such coordinated errors.
+
+**The last gap still wins** on all four scored sets throughout
+this target-only stress. With issued but unresolved targets also
+granted their most favorable outcomes, the largest possible gain
+of P+d over L at r = 3 ms becomes +2.731 ms on H and −0.487,
+−6.012 and −3.532 ms on B, C and X. Even this expanded uncertainty
+cannot reverse the Norwegian ranking at the original size. This
+last calculation keeps the size fixed. The earlier all-size result
+used the original measured targets.

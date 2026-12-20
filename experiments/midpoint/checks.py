@@ -188,10 +188,10 @@ def opposing():
 def envelope():
     """Compare exact sweeping and greedy corruption with direct enumeration."""
     from fractions import Fraction
-    from itertools import product
+    from itertools import pairwise, product
     from random import Random
 
-    from bounds import Trial, fragility, pieces, worst
+    from bounds import Trial, fragility, pieces, retime, worst
 
     rng = Random(412)
     for _ in range(125):
@@ -249,6 +249,30 @@ def envelope():
             if gain >= 0:
                 n = min(n, sum(flags))
         assert fragility(days, 1) == (at(1), n)
+
+        # One unit = 1 ms. All kinks are integers, so interpolate adjacent radii.
+        def endpoint(row, radius, choose):
+            e, c, f = row
+            if e is None:
+                return abs(c - f)
+            return choose(abs(t - c) - abs(t - f) for t in range(e - radius, e + radius + 1))
+
+        grid = []
+        for radius in range(8):
+            grid.append(
+                [mean([mean([endpoint(r, radius, op) for r in g]) for g in days.values()]) for op in (min, max)]
+            )
+        start = grid[0][0]
+        expected_hits = []
+        for goal in (0, Fraction(1, 2)):
+            side = int(goal > start)
+            hit = 0 if goal == start else None
+            for j, (a, b) in enumerate(pairwise(grid)):
+                if hit is None and (goal - a[side]) * (goal - b[side]) <= 0:
+                    hit = j + (goal - a[side]) / (b[side] - a[side])
+            expected_hits.append(hit)
+        result = retime(days, Fraction(1, 20), lambda r: r.last, lambda r: r.d)
+        assert result == (start, *grid[3], *expected_hits)
     print("125 exact envelopes and minimum target counts reproduced by enumeration.")
 
 

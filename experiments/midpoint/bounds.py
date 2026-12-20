@@ -217,10 +217,65 @@ def stress(days, scale):
     )
 
 
+def retime(days, scale, control, forecast):
+    """Exact thresholds for target error. Keep both forecasts fixed, in twentieths of a sample."""
+    reference = Fraction()
+    changes = {side: defaultdict(Fraction) for side in (-1, 1)}
+    radius = 3 * 20 * scale
+    direct = {-1: Fraction(), 1: Fraction()}
+    for trial, w in weighted(days, scale):
+        c, f, y = control(trial), forecast(trial), trial.e
+        width = abs(f - c)
+        reference += w * (width if y is None else abs(y - c) - abs(y - f))
+        for side, sweep in changes.items():
+            if y is None:
+                direct[side] += w * width
+                continue
+            direct[side] += w * (max if side > 0 else min)(
+                abs(y + j - c) - abs(y + j - f) for j in (-radius, radius)
+            )
+            # Orient the line from control to forecast. Gain is flat outside [0,width].
+            x = (y - c) * (1 if f > c else -1)
+            enter, leave = (-x, width - x) if side > 0 else (x - width, x)
+            sweep[max(0, enter)] += 2 * side * w
+            sweep[max(0, leave)] -= 2 * side * w
+    hits = {goal: (0 if reference == goal else None) for goal in (0, Fraction(1, 2))}
+    for side, sweep in changes.items():
+        value = reference
+        previous = slope = 0
+        sweep[radius] += 0
+        for knot, delta in sorted(sweep.items()):
+            end = value + (knot - previous) * slope
+            if knot == radius:
+                assert end == direct[side]
+            for goal, found in hits.items():
+                if found is None and side * (goal - value) > 0 >= side * (goal - end):
+                    hits[goal] = (previous + (goal - value) / slope) / (20 * scale)
+            previous, value = knot, end
+            slope += delta
+            assert side * slope >= 0
+        assert slope == 0
+    return reference, direct[-1], direct[1], *hits.values()
+
+
+def target_check(days, scale):
+    scored = observed(days)
+    print("Timing: nominal gain, low/high at 3 ms, minimum radius for 0 and 0.5 ms (all ms)")
+    for label, data, c, f in (
+        ("P+d over P", scored, lambda r: 0, lambda r: r.d),
+        ("P+d over L", scored, lambda r: r.last, lambda r: r.d),
+        ("L+d over L", scored, lambda r: r.last, lambda r: r.last + r.d),
+        ("P+d over L, favorable unknowns", days, lambda r: r.last, lambda r: r.d),
+    ):
+        result = retime(data, scale, c, f)
+        print(" ", label, *("unreachable" if v is None else f"{float(v):+.9f}" for v in result))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", nargs="?", type=Path)
     p.add_argument("--emit", action="store_true", help="write derived residuals to stdout and exit")
+    p.add_argument("--timing", action="store_true", help="also vary the recorded target times")
     args = p.parse_args()
     if args.emit:
         if not args.folder:
@@ -250,6 +305,8 @@ def main():
             measured({label: group}, scale)
         print("All dates")
         stress(days, scale)
+        if args.timing:
+            target_check(days, scale)
         print("At cutoff including processing misses")
         stress(grouped(rows, key, True), scale)
         print("Equal decisions")
