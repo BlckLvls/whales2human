@@ -500,3 +500,14 @@ python -I experiments/midpoint "$D" --test --audit --reach --out "$D/final"
 python -I experiments/midpoint "$D" --source array --reverse --test --audit --out "$D/final"
 python -I experiments/midpoint "$D" --source ipi --literal --test --out "$D/literal"
 ```
+
+### A workbook parsing failure at 7f8e1fd
+
+The literal 2023 replay stopped in `max` while loading all recordings,
+before reporting a single 2023 score. Four finite numeric arrival
+times in sheet F&U, cells E25688, E26199, E26766 and E27215, are
+stored as decimal strings. All four concern first-click controls.
+Cast arrival times to float on input and require finite values.
+Preserve all rows and keep missing corroborating estimates missing.
+Leave the original combined process to finish the unchanged array run.
+Run both workbook modes separately and compare development tables.
