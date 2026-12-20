@@ -1,4 +1,4 @@
-"""Two direction estimates on disjoint edges of each 0.5 m tetrahedron."""
+"""Two direction estimates on disjoint edges of a putative regular tetrahedron."""
 
 import csv
 from collections import Counter
@@ -34,22 +34,22 @@ def edge(x, i, j, peak, margin):
     if k == 0 or k == len(corr)-1 or corr[k] < peak:
         raise ValueError("weak")
     a, b, c = corr[k-1:k+2]
-    corr[k-6 if k >= 6 else 0:k+7] = 0
+    corr[max(0, k-6):k+7] = 0
     if b-corr.max() < margin or a+c >= 2*b:
         raise ValueError("rival")
     return 10 * (k-40 + (a-c)/(2*(a+c-2*b)))
 
 
-def direction(times):
-    # Four centered delays lie in a 3D subspace. The edge is 0.5 m.
+def direction(times, side):
+    # Four centered delays lie in a 3D subspace. Side length affects only the norm gate.
     v = np.array(times) - np.mean(times)
     size = np.linalg.norm(v)
-    if not 610 <= size*sqrt(8) <= 750:
+    if not 610 <= size*sqrt(2)/side <= 750:
         raise ValueError("speed")
     return tuple(map(float, v/size))
 
 
-def track(x):
+def track(x, side):
     candidates = peaks(x[0])
     marks = []
     counts = Counter(peaks=len(candidates))
@@ -59,13 +59,13 @@ def track(x):
         window = x[:, t-110:t+111].astype(float)
         try:
             u, v, w = [edge(window, i, i+1, .65, .08) for i in range(3)]
-            primary = direction((0, u, u+v, u+v+w))
+            primary = direction((0, u, u+v, u+v+w), side)
         except ValueError as e:
             counts["reject_"+str(e)] += 1
             continue
         try:
             j, k, l = [edge(window, i, h, .50, .06) for i, h in ((0, 2), (0, 3), (1, 3))]
-            other = direction((0, k-l, j, k))
+            other = direction((0, k-l, j, k), side)
             if dist(primary, other) > .06:
                 other = None
         except ValueError:
@@ -75,14 +75,14 @@ def track(x):
     return marks, counts
 
 
-def read(path, day, encounter, stop=None):
+def read(path, day, encounter, side, stop=None):
     data = np.memmap(path, dtype="<f4", mode="r").reshape(4, -1)
     if stop is not None:
         data = data[:, :int(stop*RATE)]
     if not np.isfinite(data).all():
         raise ValueError(f"Non-finite pressure in {path.name}")
     x = np.stack([np.convolve(ch, FIR, mode="same") for ch in data])
-    marks, counts = track(x)
+    marks, counts = track(x, side)
     return Recording(path.name, day, encounter, "buoy", x.shape[1]/RATE-.038, marks, counts)
 
 
@@ -97,6 +97,9 @@ def slices(folder, split, second=False):
     for row in manifest(split):
         stem = Path(row["file"]).stem
         label = row["second"] if second else "B"
+        if stem.startswith("2023-12-03") and label == "B":
+            print("2023-12-03 Rec-B has no Top channel, 180 s unavailable")
+            continue
         for start in row["starts"].split():
             path = folder / f"{stem}_{start}_{label}.f32"
             if path.stat().st_size != int(row["length"])*RATE*16:

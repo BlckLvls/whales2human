@@ -41,6 +41,28 @@ def arrays(root, split, reverse, audit):
         yield rec
 
 
+def buoys(root, split, second, side, audit):
+    import tetra
+
+    checked = set()
+    for path, day, encounter in tetra.slices(root / "S09", split, second):
+        rec = tetra.read(path, day, encounter, side)
+        if audit and day not in checked:
+            options = next(predict.evaluate(rec))[1]
+            c = next((c for c in options if c.status not in ("before_cut", "in_buffer")), None)
+            if c:
+                prefix = tetra.read(path, day, encounter, side, c.issue)
+                prior = [m for m in rec.marks if m.time <= c.issue-.050]
+                if prior != [m for m in prefix.marks if m.time <= c.issue-.050]:
+                    raise ValueError("Buoy prefix changed")
+                if not any((v.b, v.a, v.features()) == (c.b, c.a, c.features())
+                           for v in next(predict.evaluate(prefix))[1]):
+                    raise ValueError("Buoy forecast changed")
+                checked.add(day)
+                print("prefix", rec.name, c.b.end.locator, "unchanged")
+        yield rec
+
+
 def details(c, model):
     r = c.rec
     row = dict(day=r.day, encounter=r.encounter, file=r.name, status=c.status,
@@ -115,7 +137,9 @@ def main():
     p.add_argument("--test", action="store_true", help="include the fixed transfer set")
     p.add_argument("--literal", action="store_true", help="replay literal binary comparisons")
     p.add_argument("--out", type=Path, help="write detailed decisions outside the repository")
-    p.add_argument("--source", choices=("both", "array", "ipi"), default="both")
+    p.add_argument("--source", choices=("both", "array", "ipi", "buoy"), default="both")
+    p.add_argument("--effective", action="store_true", help="exploratory 0.40 m aperture")
+    p.add_argument("--second", action="store_true", help="use the companion buoy")
     p.add_argument("--reverse", action="store_true", help="use the opposite hydrophone cluster")
     p.add_argument("--reach", action="store_true", help="audit selected lags at full resolution")
     p.add_argument("--audit", action="store_true", help="re-read prefixes through the first issue per day")
@@ -132,6 +156,13 @@ def main():
         args.out.mkdir(parents=True, exist_ok=True)
     models = {}
     for split in (("dev", "test") if args.test else ("dev",)):
+        if args.source == "buoy":
+            tag = "second" if args.second else "buoy"
+            if args.effective:
+                tag += "-40"
+            stream = buoys(args.inputs, split, args.second, .4 if args.effective else .5, args.audit)
+            models[tag] = run(stream, split+"-"+tag, args.out, models.get(tag), split == "dev")
+            continue
         if args.source != "ipi":
             tag = "reverse" if args.reverse else "array"
             stream = arrays(args.inputs, split, args.reverse, args.audit)
