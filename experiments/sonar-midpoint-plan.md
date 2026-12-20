@@ -549,3 +549,40 @@ A channel check before transfer found no Tetra-Top on Rec-B on
 December 3. Record the missing 180 s with zero opportunity for
 assessment. Keep the planned Rec-C sensitivity. Never substitute
 another station or add a recording in its place.
+
+### Reserved S08 and December 29 development
+
+S08 at 7f8e1fd completed both pressure analyses. The combined process
+then hit the documented four workbook strings. The 137 minutes yielded
+17 scores (7 wins, 10 losses) in just 121, 23.027765 to 24.773976 ms,
+last 11.167059. Missing bounds [−4.668663, +3.220585]. No pair on the
+reverse array. An independent implementation matched every held-out
+status and pick, and obtained 58/120 at least as good by exact rotation.
+Removing the 00:05 file reverses the sign on the seven remaining cases.
+This is a loss on the observed labels, below the support criterion.
+
+S09 at 2843abc, development on December 29 only. Nominal B and C
+had zero pairs. At 0.40 m on B, 131 targets, 41.665954 to 43.140160 ms
+(−1.474206), 64 wins and 67 losses. At C five targets, 36.006000 to
+32.703100 ms (+3.302900). No pooling these views. Keep both versions,
+no further detector tuning.
+
+### Human marks, after verifying time and before checking coverage
+
+For Mine et al. v6.0 the clip header and all CSV configurations give
+100 kHz. I first tried unfiltered 0.1 s waveforms. Strong low frequencies
+gave inconsistent alignments. With a 65-tap 3.5–19 kHz FIR, seven
+one-second segments at 1, 10, 53, 81, 150, 210 and 263 s independently
+recovered [#87's](https://github.com/DenisSergeevitch/whales2human/pull/87)
+offset 1325.14030 s into the 21:55:13 recording (correlations .884–.998).
+The indicated file time alone would be misleading.
+
+Use S09 Rec-B seconds 1310–1610 for detector coverage only. In each
+annotation task count marks inside the union of labeled intervals for
+each species, every box touched, duplicates and simultaneous labels.
+Use the longest annotated region for task 1, both shorter regions
+separately in task 2. Check unexpanded boxes and ±2 and ±5 ms. Show
+the effect of 99 circular shifts in increments of 1% within each
+annotated region. Compare local marks, corroborated marks and stable
+endpoints at both scales. Keep the two annotation tasks separate.
+Neither the starts nor ends of annotation boxes identify an individual.
