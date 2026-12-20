@@ -365,3 +365,25 @@ Check coverage of sperm-whale and competing killer-whale boxes by
 admitted marks and stable histories, against time-displaced boxes.
 Set timing rules before comparing marks. No new timing scores, model
 selection, adjustments to the detector, or additional independent dates.
+
+### Precision of the range check, still before transfer
+
+An independent synthetic audit of b264e6e found a division by zero
+at exact interval contact represented as two floats one unit apart.
+Example smaller lag 52.320 ms, larger 54.080 ms, ±0.25 ms picks.
+Treat overlaps within 1e−12 s as unbounded and rationalize the root
+difference. This changes no forecast. Keep both the original limit
+and the following optional refinement for each case, with the same
+error scenarios. It arose from geometry after the first development
+limits were known. In distance units x, y for the lags and r, s for
+the across-phone differences of A and B respectively, h=y−x>0.
+The tighter candidate at the lower-lag receiver is
+
+    x/2 + (√((D²−s²)y) + √((D²−r²)x))² / (2h²).
+
+Give the derivation, numerical checks and both answers. A large upper
+bound remains uninformative. No assumption of a straight tow for a
+lower bound on range. With just two receivers, positive lags and
+physically feasible across-phone differences always admit a causal
+in-line construction. Seek an independent constraint instead of
+interpreting consistency as proof of a response.
