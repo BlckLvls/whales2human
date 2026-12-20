@@ -463,3 +463,17 @@ using separate band-limited cross-correlation will check whether drive
 filtering or a common speaker delay explains the result. Assess all
 five transmissions, including failures. These archived human-generated
 signals enter no animal forecast.
+
+### Can one actually issue the forecast?
+
+Keep the original conditional estimand. At the end of the 50 ms
+measurement budget, marks through 0.75P are knowable. A pulse in
+the last 38 ms of the buffer may not be. In addition, on pressure
+recordings freeze eligibility strictly at 0.75P and try to issue at
+0.75P + 50 ms (exclude a file ending before then). Count every first
+return in the buffer as too late for a useful forecast, including
+those without corroboration. Replay the MAE including the buffer
+when its first return otherwise passes the same support and uniqueness
+rules. Report any completed-file shortfalls. This does not turn a
+late prediction into a usable one. This timing audit was added after
+seeing three development buffer cases and before transfer.
