@@ -437,3 +437,29 @@ to any relative direction or forecast threshold.
 
 The new vector implementation reproduced the original S08 development
 case table byte for byte, all IPI counts and the artificial checks.
+
+### Calibration decision
+
+Use [S09](../SOURCES.md#s09-whalesonic) file
+`2024-01-12--09-40-29--01-18-54.hdf5`, archive SHA-256
+`a454c91ec2011d9cf42cca7bec2c8620e5e3f9419d43310d5c843bd97d3cd170`.
+The source drive includes broadband sections in seconds 1–4 and
+6–9. The latter have higher amplitude. Use eight 100 ms blocks
+starting at +6.1 s. Match the drive on each hydrophone after filtering
+at 3.5–19 kHz. Use the unique strongest absolute normalized correlation
+within ±15 ms of the expected arrival based on the recorded range
+at +6 s divided by 1,470 m/s. Require ≥.08 peak, margin ≥.02 outside
+±60 µs and all four channels in a block. Compare with the same blocks
+of drive one second later. Use the median of each channel delay
+relative to Top, requiring ≥4 blocks. For a regular tetrahedron the
+effective edge is √2 times the Euclidean norm of centered delays
+in seconds times sound speed. Also show 1,440 and 1,510 m/s.
+
+Use the 0.40 m scale if at least three of five emissions per station
+are usable and both medians are closer to 0.40 than 0.50 m at each
+speed, without a qualifying decoy emission. Otherwise keep the nominal
+failure and label any rescaling exploratory. A receiver-only comparison
+using separate band-limited cross-correlation will check whether drive
+filtering or a common speaker delay explains the result. Assess all
+five transmissions, including failures. These archived human-generated
+signals enter no animal forecast.
