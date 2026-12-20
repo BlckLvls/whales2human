@@ -1489,3 +1489,32 @@ reports that candidate echo paths prevent assignment on its Bahamas
 channel. None supplies a newly identified listener's incoming sound
 and emitted individual pulse here. No code, scores or recordings
 were imported from these pull requests.
+
+### Does any return violate the earlier timing limit?
+
+The B local comparison on fb36f40 has 192 strong joins, 11 of 102
+early marks forced past half on the 50 m screen. The flags include
+one B4 at sample 14717028 with a lower bound near a full previous
+median interval. Two of 24 early marks in the 1 s check force a
+half crossing. C is still running. The earlier outcomes are known.
+Before checking the new timing bounds against returns, record this
+post hoc diagnostic. Use every earlier timing row above and its
+original P outcome if scored. No new measurements for eligibility.
+
+In the bound for τ replace the upper emission gap Bi to B4 by
+that for Bi to B5. The new measured gap is longer by exactly the
+observed B4 to B5 interval. The difference of the two upper limits
+is (c₀+u)/(c₀−v) times that interval regardless of i. Thus for
+any positive phase floor F and observed primary interval s, check
+
+    F U(M) − s (c₀+u)/(c₀−v) > 0.
+
+This would force cue arrival after B5 emission, conditional on
+both track assignments, model and pick limits. Evaluate **both**
+bands and views, all three levels of assignment support with
+H = 50 and H = 0, real and displaced with matched coverage. Also
+report the role of January 11 and the representativeness of tested
+rows. Preserve full outcomes including zero. Do not change the
+forecast, condition it on this inequality or claim independent
+evidence. Check positive margins by direct substitution or check
+the closest misses if none. Finish this family with this test.
