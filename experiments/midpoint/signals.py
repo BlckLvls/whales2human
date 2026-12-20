@@ -178,7 +178,10 @@ def workbook(path, split, ipi_tol=1e-9):
             labels[name].add((sheet.title, mode, day))
             if yr == year:
                 key = ("ipi" if mode.startswith("systematic") else "first", day.date().isoformat(), name)
-                data[key].append((n, *row[4:8]))
+                t = float(row[4])  # Four 2023 first-click cells are numeric text.
+                if not np.isfinite(t):
+                    raise ValueError(f"Invalid time in {sheet.title} E{n}")
+                data[key].append((n, t, *row[5:8]))
     book.close()
     for (source, day, name), rows in sorted(data.items()):
         counts = Counter(rows=len(rows))
