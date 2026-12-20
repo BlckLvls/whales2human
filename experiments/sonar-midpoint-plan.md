@@ -192,3 +192,25 @@ The ±10 ms alternating B example above has a 10 ms lag range at a
 one-cycle displacement and is removed by the repeated-path guard.
 Use ±15 ms as well, retaining ±5 ms on A. The displaced range becomes
 20 ms, so a purely mechanical advantage can still survive. Report both.
+
+### Scoring lock for development
+
+Run from the repository root, with the survey workbook and the six
+[checksummed minutes](midpoint/dev.sha256) in `$D/S08` and the original
+`$D/IPI_dataset.xlsx`. Use Python 3.12.13, NumPy 2.5.5, SciPy 1.18.1,
+soundfile 0.14.0 (libsndfile 1.2.2) and openpyxl 3.1.5.
+
+```sh
+python -I experiments/midpoint "$D" --audit --out "$D/results"
+python -I experiments/midpoint "$D" --source array --reverse --out "$D/results"
+```
+
+Report the 48 nonwrapping shifts of entire A histories before applying
+phase gates (±4 to ±27 multiples of √2/4 s). Compare each shift with
+observations on shared dates. For the primary rotation use fractional
+phase within file. Bootstrap 19,999 times with seed 482. Use exact day
+sign flips through 16 dates, otherwise 99,999 draws with seed 483.
+Secondary context regression uses penalty 10 and ordinary development
+standardization with a free intercept. It requires at least 30 targets.
+No tuning on transfer. The opposite cluster is a measurement sensitivity.
+Its noise, coverage and pulse clock differ. It is the same encounter.

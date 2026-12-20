@@ -1,0 +1,127 @@
+"""Run with python -I experiments/midpoint INPUTS [--test] [--out DIRECTORY]."""
+
+import argparse
+import csv
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+
+import analysis
+import predict
+import signals
+
+# Non-wrapping, non-integer offsets in seconds, in both directions.
+SHIFTS = [0.] + [i*np.sqrt(2)/4 for i in range(-27, 28) if abs(i) >= 4]
+
+
+def arrays(root, split, reverse, audit):
+    folder = root / "S08"
+    intervals = signals.geometries(folder)
+    hashes = {Path(p).name: sha for sha, p in
+              (l.split() for l in (signals.HERE / (split+".sha256")).read_text().splitlines())}
+    checked = set()
+    for row in signals.schedule(split):
+        sha = hashes[row["file"]]
+        rec = signals.array_recording(folder, row, intervals, sha, reverse)
+        if audit and rec.day not in checked:
+            candidates = next(predict.evaluate(rec))[1]
+            c = next((c for c in candidates if c.status not in ("before_cut", "in_buffer")), None)
+            if c:
+                short = signals.array_recording(folder, row, intervals, sha, reverse, c.issue)
+                prior = [m for m in rec.marks if m.time <= c.issue-.050]
+                if prior != [m for m in short.marks if m.time <= c.issue-.050]:
+                    raise ValueError("Pressure prefix changed")
+                options = next(predict.evaluate(short))[1]
+                if not any((v.b, v.a, v.features()) == (c.b, c.a, c.features()) for v in options):
+                    raise ValueError("Forecast prefix changed")
+                checked.add(rec.day)
+                print("prefix", rec.name, c.b.end.locator, "unchanged")
+        yield rec
+
+
+def details(c, model):
+    r = c.rec
+    row = dict(day=r.day, encounter=r.encounter, file=r.name, status=c.status,
+               b=" ".join(str(m.locator) for m in c.b.marks),
+               a=" ".join(str(m.locator) for m in c.a.marks),
+               next=c.target.locator if c.target else "", issue_s=c.issue,
+               b_s=c.b.end.time, a_s=c.a.end.time, phase=c.phase,
+               b_feature=c.b.end.feature, a_feature=c.a.end.feature,
+               corroborated=sum(m.corroboration is not None for m in c.a.marks+c.b.marks),
+               blind_anchors=int(c.b.end.blind and c.a.end.blind),
+               blind_return=int(c.target.blind) if c.target else "", density=c.density)
+    for k, v in analysis.predictions(c, model).items():
+        row[k+"_ms"] = 1000*v
+    if c.status in ("scored", "local_only"):
+        row.update(observed_ms=1000*c.outcome, gain_ms=analysis.saving(c),
+                   base_error_ms=1000*abs(c.outcome-c.b.period),
+                   adjusted_error_ms=1000*abs(c.outcome-c.b.period-c.correction))
+    return row
+
+
+def write(path, rows):
+    if rows:
+        with path.open("w", newline="") as f:
+            fields = dict.fromkeys(key for row in rows for key in row)
+            writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+
+
+def run(records, name, out, model=None, train=False):
+    print("\n", name, flush=True)
+    flow = []
+    days = defaultdict(Counter)
+    data = defaultdict(list)
+    for rec in records:
+        for shift, cases, counts in predict.evaluate(rec, SHIFTS):
+            data[shift].extend(cases)
+            if not shift:
+                days[rec.day].update(counts)
+                flow.append(dict(day=rec.day, encounter=rec.encounter, file=rec.name, **counts))
+    if not flow:
+        raise ValueError("Empty recording list")
+    print(f"{len(flow)} file keys, {len(days)} day groups")
+    for day in sorted(days):
+        g = [c for c in data[0] if c.rec.day == day and c.status == "scored"]
+        print(day, days[day]["stable"], len(g), f"{analysis.average(g):+.6f}" if g else "NA")
+    print("flow", dict(sorted(sum(days.values(), Counter()).items())))
+    scored = [c for c in data[0] if c.status == "scored"]
+    if train and len(scored) >= 30:
+        model = analysis.fit(scored)
+        print("Context error in sample")
+    analysis.describe(data[0], model)
+    analysis.decoy_summary(data)
+    if out:
+        write(out / (name+"-flow.csv"), flow)
+        write(out / (name+"-cases.csv"), [details(c, model) for c in data[0]])
+    return model
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("inputs", type=Path)
+    p.add_argument("--test", action="store_true", help="include the fixed transfer set")
+    p.add_argument("--out", type=Path, help="write detailed decisions outside the repository")
+    p.add_argument("--source", choices=("both", "array", "ipi"), default="both")
+    p.add_argument("--reverse", action="store_true", help="use the opposite hydrophone cluster")
+    p.add_argument("--audit", action="store_true", help="re-read prefixes through the first issue per day")
+    args = p.parse_args()
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+    models = {}
+    for split in (("dev", "test") if args.test else ("dev",)):
+        if args.source != "ipi":
+            tag = "reverse" if args.reverse else "array"
+            stream = arrays(args.inputs, split, args.reverse, args.audit)
+            models[tag] = run(stream, split+"-"+tag, args.out, models.get(tag), split == "dev")
+        if args.source != "array":
+            records = list(signals.workbook(args.inputs / "IPI_dataset.xlsx", split))
+            for kind in ("ipi", "first"):
+                batch = (r for r in records if r.source == kind)
+                models[kind] = run(batch, split+"-"+kind, args.out, models.get(kind), split == "dev")
+
+
+if __name__ == "__main__":
+    main()
