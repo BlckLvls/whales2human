@@ -13,6 +13,11 @@ from bearing import C0, C1, EPS, U, V
 
 def heard(distance, dt, a, p, weight, excess):
     lower = max(0, bearing.lower_range(distance, dt, 5))
+    return phase_floor(lower, a, p, weight, excess)
+
+
+def phase_floor(lower, a, p, weight, excess):
+    """A lower bound on range plus half the primary excess suffices."""
     extra = lower * weight - excess
     arrival = (C0 - U) / (C0 + V) * (a - 2 * EPS) + extra / ((C1 if extra >= 0 else C0) + V)
     period = ((C0 + U) * (p + 2 * EPS) + excess) / (C0 - V)

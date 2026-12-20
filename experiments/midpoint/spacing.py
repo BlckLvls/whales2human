@@ -31,7 +31,14 @@ def lower(xyz):
     return floor(min(low, np.linalg.norm(xy[-1]) - 20))
 
 
-def generate(opener):
+def bands(xyz):
+    # Release changes of inter-station distance band only, in 10 m units.
+    q = np.floor(np.linalg.norm(xyz, axis=1) / 10).astype(int)
+    changes = np.flatnonzero(np.r_[True, np.diff(q) != 0])
+    return " ".join(f"{j}={q[j]}" for j in changes)
+
+
+def generate(opener, past=None):
     ref = {k: int(v) for k, v in map(str.split, (HERE / "limits.txt").read_text().splitlines())}
     checked = {}
     with (HERE / "buoys.csv").open() as f:
@@ -44,6 +51,8 @@ def generate(opener):
                     key = f"{name[:-5]}_{start}"
                     x = distance(obj, "B", row["second"], start, int(row["length"]))
                     checked[key] = upper(x)
+                    if past is not None and row["split"] == "test":
+                        past.append(f"{key} {bands(x)}")
                     yield f"{key} {lower(x)} {sha256(np.asarray(x, dtype='<f8').tobytes()).hexdigest()}"
     if checked != ref:
         raise ValueError("Different companion geometry")
@@ -69,7 +78,10 @@ if __name__ == "__main__":
     p.add_argument("inputs", type=Path)
     p.add_argument("--remote", action="store_true")
     args = p.parse_args()
-    rows = list(generate(lambda name: archive(args.inputs / "S09", name, args.remote)))
+    past = []
+    rows = list(generate(lambda name: archive(args.inputs / "S09", name, args.remote), past))
     if rows != (HERE / "spacing.txt").read_text().splitlines():
         raise ValueError("Different decoded geometry")
-    print("All 30 spacing rows and 69 travel gates match.")
+    if past != (HERE / "prior-spacing.txt").read_text().splitlines():
+        raise ValueError("Different distance bands")
+    print("All 30 spacing rows, 69 travel gates and 29 distance band schedules match.")
