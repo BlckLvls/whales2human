@@ -16,16 +16,20 @@ import numpy as np
 
 SEC = 10**9
 MS = 10**6
-DEV = dict(zip(("sw106a", "sw114b", "sw119a", "sw061b", "sw078a", "sw085a", "sw090a"),
-               ("2014-04-16", "2014-04-24", "2014-04-29", "2015-03-02",
-                "2015-03-19", "2015-03-26", "2015-03-31")))
+DEV = {"sw106a": "2014-04-16", "sw114b": "2014-04-24", "sw119a": "2014-04-29",
+       "sw061b": "2015-03-02", "sw078a": "2015-03-19", "sw085a": "2015-03-26",
+       "sw090a": "2015-03-31"}
 TEST = {"sw103a": "2016-04-12", "sw140b": "2018-05-20", "sw143a": "2018-05-23"}
 HERE = Path(__file__).resolve().parent
-HASHES = {}
-for manifest in ("inputs.sha256", "next-opening.sha256"):
-    for line in (HERE / manifest).read_text().splitlines():
-        digest, name = line.split()
-        HASHES[name] = digest
+
+
+def hashes(manifest):
+    entries = (line.split() for line in (HERE / manifest).read_text().splitlines())
+    return {name: digest for digest, name in entries}
+
+
+ADDITIONS = hashes("next-opening.sha256")
+HASHES = hashes("inputs.sha256") | ADDITIONS
 
 
 def checked(root, name):
@@ -77,7 +81,7 @@ def annotations(root, tags):
             yield Call(r["REC"], row, focal, times, bad)
     if "sw140b" in tags:
         import xlrd
-        for name in sorted(HASHES):
+        for name in sorted(ADDITIONS):
             if not name.endswith(".flac"):
                 continue
             path = checked(root, name.replace(".flac", ".xls"))
@@ -151,6 +155,15 @@ class Forecast:
     response: Call
     features: tuple
     motion: tuple = ()
+    contested_history: bool = False
+
+
+def contested(group, start):
+    """Post-score check of the older marks used for context."""
+    history = [c for c in group if start-16*SEC <= c.start < start]
+    nearby = [c for c in group if c.start < start and c.times[-1] >= start-16*SEC-2*MS]
+    return any(abs(x-y) <= 2*MS for c in history for other in nearby if c is not other
+               for x in c.times[:2] if x < start for y in other.times if y < start)
 
 
 def assess(group, a, own, flagged):
@@ -235,7 +248,8 @@ def collect(root, tags, details, acoustic_only=False):
                 if status in ("scored", "overlap"):
                     motion = before(a.start) if before else ()
                     target = rows if status == "scored" else overlaps
-                    target.append(Forecast(day, own[-1], a, b, features, motion))
+                    target.append(Forecast(day, own[-1], a, b, features, motion,
+                                           contested(group, a.start)))
         print(day, tag, dict(counts))
     return rows, overlaps
 
@@ -261,14 +275,15 @@ def evaluate(x, y, days, holdout):
     """Cross-fit by date, or train on development once for all transfer dates."""
     pred = np.empty((len(y), 2))
     slopes = {}
-    for day in (["transfer"] if holdout else sorted(set(days.tolist()))):
-        test = np.isin(days, list(TEST.values())) if holdout else days == day
+    use = np.isin(days, list(TEST.values())) if holdout else np.ones(len(y), bool)
+    dates = sorted(set(days[use].tolist()))
+    for day in (["transfer"] if holdout else dates):
+        test = use if holdout else days == day
         for j, features in enumerate((x[:, :-1], x)):
             pred[test, j], slope = ridge(features[~test], features[test], y[~test])
         slopes[day] = slope
-    use = test if holdout else np.ones(len(y), bool)
     losses = (pred[use]-y[use, None])**2
-    scores = {d: losses[days[use] == d].mean(axis=0) for d in sorted(set(days[use].tolist()))}
+    scores = {d: losses[days[use] == d].mean(axis=0) for d in dates}
     return pred[use], scores, slopes
 
 
@@ -317,13 +332,18 @@ def report(train, test=None, motion=False, details=False, checks=False):
     print("classification errors at 0.5", errors.sum(axis=0).tolist(), "of", len(rows))
     print("correct if always repeating", sum(r.previous.long == r.response.long for r in rows),
           "if always copying", sum(r.cue.long == r.response.long for r in rows))
+    lead = min((r.response.start-r.cue.times[1])/MS for r in rows)
+    print(f"minimum second click to return {lead:.3f} ms")
     if details:
         print("prediction recording prior cue return prior_long cue_long return_long "
               "lead_ms history_p plus_p history_miss plus_miss")
         for r, (p, q), (u, v) in zip(rows, pred, errors):
-            l, a, b = r.previous, r.cue, r.response
-            print("prediction", a.rec, l.row, a.row, b.row, l.long, a.long, b.long,
+            prior, a, b = r.previous, r.cue, r.response
+            print("prediction", a.rec, prior.row, a.row, b.row, prior.long, a.long, b.long,
                   f"{(b.start-a.start)/MS-500:.3f} {p:.9f} {q:.9f}", int(u), int(v))
+    if holdout and len(scores) > 1:
+        print("fixed gains without each date",
+              {d: round(float(gain({k: v for k, v in scores.items() if k != d})), 6) for d in scores})
     if holdout or checks:
         return
     deletions = {}
@@ -366,10 +386,12 @@ def contrast(root, rows):
                     raise ValueError(f"Missing audio around {rec} row {c.row}")
                 yield np.max(np.abs(wave[i-120:i+121]))
 
-        b = min(*peaks(r.previous), *peaks(r.response))
+        wearer = [*peaks(r.previous), *peaks(r.response)]
+        b = min(wearer)
         a = max(peaks(r.cue))
         print("contrast", rec, r.cue.row, f"weakest wearer {b:.5f} strongest cue {a:.5f}",
-              "pass" if b > 2*a else "uncertain")
+              "pass" if b > 2*a else "uncertain",
+              "at PCM limit" if max(a, *wearer) >= 32767/32768 else "")
         if b > 2*a:
             kept.append(r)
     return kept
@@ -401,3 +423,10 @@ if __name__ == "__main__":
         if args.transfer:
             print("Require May source contrast, keep 2016 unchanged")
             report(dev, contrast(args.root, test), checks=True, details=args.details)
+        else:
+            print("Post-score check excluding contested history")
+            clean = [r for r in dev if not r.contested_history]
+            report(clean, checks=True, details=args.details)
+            if not args.acoustic_only:
+                print("Also require pre-release motion coverage, same acoustic predictors")
+                report([r for r in clean if r.motion], checks=True, details=args.details)

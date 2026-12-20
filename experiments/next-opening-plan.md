@@ -122,3 +122,19 @@ Keep both checks secondary. Apply the frozen rule and both checks once
 to the three reserved dates, plus the May contrast check. Use
 `--transfer --checks --details`. The acoustic model uses all 97 primary
 training rows. The movement model can only be tested on sw103a.
+
+## After the one-time transfer
+
+[Locked replay](https://github.com/BlckLvls/whales2human/commit/f64d047e68d76bf281a60e04dc611f1b280a0f2e)
+gave 35/70 scored, 2/17 following on disagreement, date Brier
+0.054259 → 0.056009. The three dates are now used. The overlap and
+contrast checks reversed the sign, with gains 0.000754 and 0.000148,
+both below 0.01. No further prediction on these dates.
+
+A post-score audit found near-simultaneous marks affecting older history,
+including rows 498/499, and three training examples after a possible tag
+release. On development only, remove histories with any opening mark
+within 2 ms of a competing row, and check the additional effect of
+requiring valid pre-cue motion coverage. Refit the same acoustic models.
+This is a sensitivity analysis of source quality. Keep all original
+scores, even if these estimates change direction.
