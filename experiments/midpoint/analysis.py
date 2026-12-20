@@ -86,9 +86,26 @@ def show(label, rows):
         print(f"  {label} n=0")
 
 
+def readiness(cases):
+    """At issue the decision can be made from marks through the phase cutoff."""
+    from predict import ARRAY, BUOY, distance
+
+    cutoff = [c for c in cases if c.status != "before_cut"]
+    ready = [c for c in cutoff if c.issue <= c.rec.end+.038+1e-10]
+    print("  at cutoff", len(cutoff), "through issue", len(ready),
+          "too late", sum(c.status == "in_buffer" for c in ready))
+    gate = ARRAY if cases[0].rec.source == "array" else BUOY
+    ok = [c for c in ready if c.target and c.target.corroboration is not None
+          and distance(c.b.end.feature, c.target.feature) <= gate.inner]
+    uses = Counter((c.rec.name, c.target.locator) for c in ok)
+    show("including late, unique corroborated", [c for c in ok if uses[c.rec.name, c.target.locator] == 1])
+
+
 def describe(cases, model=None):
     scored = [c for c in cases if c.status == "scored"]
     issued = [c for c in cases if c.status not in ("before_cut", "in_buffer")]
+    if cases and cases[0].rec.source in ("array", "buoy"):
+        readiness(cases)
     for side in (True, False):
         group = [c for c in issued if (c.correction < 0) == side]
         print("early" if side else "late/tie", dict(sorted(Counter(c.status for c in group).items())))

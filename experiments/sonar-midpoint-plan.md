@@ -477,3 +477,8 @@ when its first return otherwise passes the same support and uniqueness
 rules. Report any completed-file shortfalls. This does not turn a
 late prediction into a usable one. This timing audit was added after
 seeing three development buffer cases and before transfer.
+
+On development 294 forecasts were determinable at the phase cutoff,
+all had data through attempted issue and 3 were already too late.
+Including two corroborated late targets leaves a 0.750132 ms loss
+on 188 targets. The conditional table still matches byte for byte.
